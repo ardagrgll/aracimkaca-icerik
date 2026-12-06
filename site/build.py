@@ -109,7 +109,7 @@ def head(title, desc, url, extra="", og_type="website"):
 """
 
 
-FOOT = f"""<footer><div class="in"><span>© {date.today().year} aracimkaca.com · 81 ilden ikinci el araç alımı</span><span><a href="index.html">Blog</a> · <a href="../index.html">Anasayfa</a></span></div></footer>
+FOOT = f"""<footer><div class="in"><span>© {date.today().year} aracimkaca.com · 81 ilden ikinci el araç alımı</span><span><a href="index.html">Blog</a> · <a href="../index.html">Anasayfa</a> · <a href="https://www.instagram.com/aracinkaca/" target="_blank" rel="noopener me">Instagram @aracinkaca</a></span></div></footer>
 </body>
 </html>
 """

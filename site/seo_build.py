@@ -48,7 +48,7 @@ def page(path,title,desc,h1,body,crumbs,extra_ld=None,faq=None):
 <main class="wrap"><nav class="crumb" aria-label="Konum">{cr}</nav>
 <article>{body}{faqh}</article>
 </main>
-<footer class="wrap" style="padding-top:0;color:#6b7484;font-size:14px">© aracımkaça · <a href="/arac-degerleme/">Ücretsiz araç değerleme</a> · <a href="/arac-alim/">81 ilde araç alımı</a> · <a href="/arac-sat/">Markaya göre araç sat</a> · <a href="/blog/">Blog</a> · info@aracimkaca.com</footer>
+<footer class="wrap" style="padding-top:0;color:#6b7484;font-size:14px">© aracımkaça · <a href="/arac-degerleme/">Ücretsiz araç değerleme</a> · <a href="/arac-alim/">81 ilde araç alımı</a> · <a href="/arac-sat/">Markaya göre araç sat</a> · <a href="/blog/">Blog</a> · <a href="https://www.instagram.com/aracinkaca/" target="_blank" rel="noopener me">Instagram @aracinkaca</a> · info@aracimkaca.com</footer>
 </body>
 </html>
 """
