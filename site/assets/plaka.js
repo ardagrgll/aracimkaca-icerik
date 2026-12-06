@@ -6,10 +6,11 @@
    Durum (st): { plates: [{ q: [[x,y]×4: sol üst, sağ üst, sağ alt, sol alt] }], blurs: [{ x1, y1, x2, y2, face }] } */
 (function () {
   const BASE = '/assets/vendor/', MAXW = 1600;
-  let ready = null, fready = null;
+  let ready = null, fready = null, cready = null;
   const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Yapay zeka modülü yüklenemedi')); document.head.appendChild(s) });
   async function ortReady() { if (!window.ort) await loadScript(BASE + 'ort/ort.wasm.min.js'); ort.env.wasm.wasmPaths = BASE + 'ort/'; ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error' }
   const session = () => ready || (ready = ortReady().then(() => ort.InferenceSession.create(BASE + 'plaka.onnx', { executionProviders: ['wasm'] })).catch(e => { ready = null; throw e }));
+  const csession = () => cready || (cready = ortReady().then(() => ort.InferenceSession.create(BASE + 'sinif.onnx', { executionProviders: ['wasm'] })).catch(e => { cready = null; throw e }));
   const fsession = () => fready || (fready = ortReady().then(() => ort.InferenceSession.create(BASE + 'yuz.onnx', { executionProviders: ['wasm'], logSeverityLevel: 3 })).catch(e => { fready = null; throw e }));
   const loadImg = src => new Promise((ok, no) => {
     const img = new Image(); let u = null;
@@ -33,8 +34,21 @@
   }
   const ov = (a, b) => { const x = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)), y = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)), i = x * y; return i / Math.min((a.x2 - a.x1) * (a.y2 - a.y1), (b.x2 - b.x1) * (b.y2 - b.y1)) };
   const nms = (R, t) => { R.sort((a, b) => b.sc - a.sc); const K = []; R.forEach(b => { if (!K.some(k => ov(k, b) > t)) K.push(b) }); return K };
+  /* plaka doğrulama: açık zemin + üstünde çok sayıda koyu karakter geçişi olmalı (far, ayna vb. elenir) */
+  function plateLike(cv, b, strict) {
+    try {
+      const w = b.x2 - b.x1, h = b.y2 - b.y1; if (w / h < 1.25 || w / h > 8) return false;
+      const W = 96, H = Math.max(12, Math.round(96 * h / w)), D = pix(cv, b.x1, b.y1, w, h, W, H), L = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) L[i] = D[i * 4] * .3 + D[i * 4 + 1] * .59 + D[i * 4 + 2] * .11;
+      let mn = 255, mx = 0; for (const v of L) { if (v < mn) mn = v; if (v > mx) mx = v } if (mx - mn < 60) return false;
+      const t = (mn + mx) / 2; let br = 0; for (const v of L) if (v > t) br++; const ratio = br / L.length;
+      let tr = 0, rows = 0; for (let y = Math.round(H * .3); y < Math.round(H * .72); y++) { let c = 0, prev = L[y * W] > t; for (let x = 1; x < W; x++) { const cur = L[y * W + x] > t; if (cur !== prev) c++; prev = cur } tr += c; rows++ }
+      const avg = rows ? tr / rows : 0;
+      return strict ? (ratio > .35 && ratio < .93 && avg >= 7) : (ratio > .25 && ratio < .96 && avg >= 4);
+    } catch (e) { return true }
+  }
   async function detectPlates(cv) {
-    const R = await detect1(cv), W = cv.width, H = cv.height;
+    const R = (await detect1(cv)).map(b => Object.assign(b, { full: 1 })), W = cv.width, H = cv.height;
     if (Math.max(W, H) > 700) {
       const tw = Math.round(W * .62), th = Math.round(H * .62);
       for (const [ox, oy] of [[0, 0], [W - tw, 0], [0, H - th], [W - tw, H - th], [(W - tw) >> 1, (H - th) >> 1]]) {
@@ -42,7 +56,22 @@
         (await detect1(c)).forEach(b => R.push({ x1: b.x1 + ox, y1: b.y1 + oy, x2: b.x2 + ox, y2: b.y2 + oy, sc: b.sc * .97 }));
       }
     }
-    return nms(R, .35);
+    return nms(R, .35).filter(b => b.sc >= .62 ? plateLike(cv, b, false) : b.sc >= .42 && plateLike(cv, b, true));
+  }
+  /* fotoğraf türü: dış / iç / detay (MobileNet + kurallar) */
+  const EXT = [407, 408, 436, 468, 511, 555, 561, 569, 573, 575, 586, 609, 627, 654, 656, 661, 675, 717, 734, 751, 757, 803, 817, 864, 867], INT = [464, 481, 482, 485, 613, 632, 664, 685, 754, 782, 785, 844, 851], DET = [475, 479, 535, 581, 753];
+  async function classify(cv, plates) {
+    try {
+      const s = await csession(), N = 224, c = mk(N, N), g = c.getContext('2d', { willReadFrequently: true }), k = Math.max(N / cv.width, N / cv.height);
+      g.drawImage(cv, (N - cv.width * k) / 2, (N - cv.height * k) / 2, cv.width * k, cv.height * k);
+      const d = g.getImageData(0, 0, N, N).data, A = N * N, f = new Float32Array(3 * A), M = [.485, .456, .406], S = [.229, .224, .225];
+      for (let i = 0, j = 0; i < A; i++, j += 4) for (let ch = 0; ch < 3; ch++) f[i + ch * A] = (d[j + ch] / 255 - M[ch]) / S[ch];
+      const o = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, N, N]) }), z = o[s.outputNames[0]].data; let m = -1e9; for (const v of z) if (v > m) m = v; let sum = 0; const p = Array.from(z, v => { const e = Math.exp(v - m); sum += e; return e }).map(v => v / sum);
+      const P = L => L.reduce((a, i) => a + p[i], 0), pe = P(EXT), pi = P(INT), pd = P(DET);
+      if (plates && plates.length && pe + pd > pi) return 'dis';
+      if (pe >= pi && pe >= pd && pe > .08) return 'dis'; if (pi >= pd && pi > .06) return 'ic'; if (pd > .06) return 'detay';
+      return plates && plates.length ? 'dis' : 'detay';
+    } catch (e) { console.warn(e); return '' }
   }
   /* dokunulan noktanın çevresinde plaka ara (yakınlaştırarak) */
   async function detectAt(cv, x, y) {
@@ -117,12 +146,14 @@
     return nms(R, .3).filter(b => b.x2 - b.x1 > 6).map(b => { const w = b.x2 - b.x1, h = b.y2 - b.y1; return { x1: Math.max(0, b.x1 - w * .15), y1: Math.max(0, b.y1 - h * .15), x2: Math.min(cv.width, b.x2 + w * .15), y2: Math.min(cv.height, b.y2 + h * .1), face: 1 } });
   }
   async function analyze(cv, o) {
-    o = o || {}; const st = { plates: [], blurs: [] }; let err = '';
-    if (o.plate !== false) { try { st.plates = (await detectPlates(cv)).map(b => ({ q: fitQuad(cv, b) })) } catch (e) { console.warn(e); err = 'Yapay zeka yüklenemedi, plakaları elle kapat' } }
+    o = o || {}; const st = { plates: [], blurs: [] }; let err = '', cat = o.cat || '', found = [];
+    if (o.plate !== false && cat !== 'ic') { try { found = await detectPlates(cv) } catch (e) { console.warn(e); err = 'Yapay zeka yüklenemedi, plakaları elle kapat' } }
+    if (!cat && o.classify) cat = await classify(cv, found) || 'dis';
+    if (cat === 'ic') found = []; if (cat === 'detay') found = found.filter(b => b.sc >= .55);
+    st.plates = found.map(b => ({ q: fitQuad(cv, b) }));
     if (o.face !== false) { try { st.blurs = await detectFaces(cv) } catch (e) { console.warn(e) } }
-    return { st, err };
+    return { st, err, cat };
   }
-
   /* ---------- çizim ---------- */
   const FONT = s => '800 ' + s + 'px "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif';
   const TEX = {};
@@ -249,7 +280,7 @@
         if (a === 'del') { if (!sel) return; const S = st(); if (sel.t === 'p') S.plates.splice(S.plates.indexOf(sel.o), 1); else S.blurs.splice(S.blurs.indexOf(sel.o), 1); sel = null; it().dirty = true; draw(); return }
         if (a === 'auto') {
           if ((st().plates.length || st().blurs.length) && !confirm('Bu fotoğraftaki plakalık ve bulanıklıklar silinip yapay zeka yeniden arasın mı?')) return;
-          setBusy(true); try { const r = await analyze(it().cv); it().st = r.st; it().dirty = true; window.toast && toast(r.err || (r.st.plates.length ? r.st.plates.length + ' plaka bulundu' : 'Plaka bulunamadı; “＋ Plakalık” ile plakanın üstüne dokun')) } catch (er) {} setBusy(false); sel = null; draw();
+          setBusy(true); try { const r = await analyze(it().cv, { cat: it().cat === 'ic' ? 'detay' : it().cat }); it().st = r.st; it().dirty = true; window.toast && toast(r.err || (r.st.plates.length ? r.st.plates.length + ' plaka bulundu' : 'Plaka bulunamadı; “＋ Plakalık” ile plakanın üstüne dokun')) } catch (er) {} setBusy(false); sel = null; draw();
         }
       });
       const onR = () => { if (!w.isConnected) return window.removeEventListener('resize', onR); fit(); draw() }; window.addEventListener('resize', onR);
