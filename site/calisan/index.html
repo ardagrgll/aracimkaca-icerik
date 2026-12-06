@@ -900,5 +900,11 @@ VIEWS.deals=()=>{if(window.HFDeals)HFDeals.render($('view'));else $('view').inne
 Object.assign(window,{go,openLead,closeLayer,renderNav});
 })();
 </script>
+<script>(function(){let D=null,C=null;const pad=n=>String(n).padStart(2,'0');
+function paint(){if(!D)return;if(!C){const h=document.querySelector('header.top'),ref=document.getElementById('avB');if(!h||!ref)return;C=document.createElement('span');C.className='mesaic';C.title='Bugünkü mesain';h.insertBefore(C,ref)}const s=Math.max(0,D.secs+(Date.now()-D.at)/1000),m=Math.floor(s/60),f=new Date(D.first+3*3600e3);C.innerHTML='⏱ <b>'+Math.floor(m/60)+':'+pad(m%60)+'</b><small> giriş '+pad(f.getUTCHours())+':'+pad(f.getUTCMinutes())+'</small>'}
+function beat(){if(!document.querySelector('header.top'))return;fetch('/api/mesai/hb',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.skip||!j.first)return;D=Object.assign(j,{at:Date.now()});paint()}).catch(()=>{})}
+setTimeout(beat,2500);setInterval(beat,60000);setInterval(paint,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+})();</script>
+<style>.mesaic{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:99px;background:#eef4ff;color:#1f3a8a;font-size:13.5px;white-space:nowrap}.mesaic small{color:#64748b;font-size:12px}@media (max-width:700px){.mesaic small{display:none}}</style>
 </body>
 </html>
