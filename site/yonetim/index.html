@@ -812,5 +812,6 @@ Object.assign(window,{go,openLead,closeLayer,renderNav});
 })();
 </script>
 <script src="../assets/wa.js?v=1" defer></script>
+<script>document.addEventListener('error',async e=>{const a=e.target;if(!a||a.tagName!=='AUDIO'||!/\/api\/santral\/rec\//.test(a.src||'')||a.dataset.err)return;a.dataset.err=1;let m='Kayıt açılamadı';try{const r=await fetch(a.src);const j=await r.json();m=(j.error||m)+(j.detail?' ('+j.detail+')':'')}catch(x){}const sp=document.createElement('small');sp.style.cssText='color:#d92d20;display:block;max-width:320px';sp.textContent='⚠ '+m;a.replaceWith(sp)},true);</script>
 </body>
 </html>
