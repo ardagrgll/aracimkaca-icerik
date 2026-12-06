@@ -921,9 +921,10 @@ td select{min-height:38px;padding:6px 8px;font-size:14px}
         <p class="qnote">Tüm marka ve modeller · 81 il · Ücretsiz ön fiyat</p>
       </div>
       <div class="ctas up" style="--d:.3s">
-        <button class="btn big" type="button" data-open>Hemen teklif al <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="btn big tcta" type="button" data-open>Hemen teklif al <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <a class="btn big callb" href="tel:02129093848" data-tel><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Hemen arayın · 0212 909 38 48</a>
         <p class="ctan">Form doldurmak istemiyorsanız arayın, fiyatı telefonda söyleyelim.</p>
+        <button class="btn big ustab" type="button" data-call><span class="ulive"><i></i>CANLI</span><span class="umic">🎙️</span>Kaça Usta ile konuş<small>Yazmadan, sesle 2 dk</small></button>
         
       </div>
      </div>
@@ -1815,10 +1816,35 @@ body.lock .sbar{display:none!important}
  .ctan{text-align:center}
  .urg{width:100%;justify-content:center}
 }
+
+.ustab{display:none}
+@keyframes ctaShine{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes ctaPulse{0%{box-shadow:0 0 0 0 rgba(31,94,255,.55),0 12px 28px -10px rgba(31,94,255,.7)}70%{box-shadow:0 0 0 14px rgba(31,94,255,0),0 12px 28px -10px rgba(31,94,255,.7)}100%{box-shadow:0 0 0 0 rgba(31,94,255,0),0 12px 28px -10px rgba(31,94,255,.7)}}
+@keyframes uPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6),0 12px 28px -10px rgba(16,185,129,.7)}70%{box-shadow:0 0 0 14px rgba(16,185,129,0),0 12px 28px -10px rgba(16,185,129,.7)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0),0 12px 28px -10px rgba(16,185,129,.7)}}
+@keyframes uMic{0%,100%{transform:scale(1) rotate(0)}20%{transform:scale(1.18) rotate(-8deg)}40%{transform:scale(1.05) rotate(6deg)}60%{transform:scale(1.12)}}
+@keyframes uDot{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes ctaNudge{0%,88%,100%{transform:translateX(0)}92%{transform:translateX(5px)}96%{transform:translateX(0)}}
+.sbar .sb1 .sdot{width:9px;height:9px;border-radius:50%;background:#10b981;animation:uDot 1.2s infinite}
+@media (max-width:760px){
+ .ctas .callb,.ctas .ctan{display:none!important}
+ .ctas .tcta{position:relative;overflow:hidden;animation:ctaPulse 2s infinite}
+ .ctas .tcta::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:ctaShine 2.6s infinite}
+ .ctas .tcta svg{animation:ctaNudge 2.6s infinite}
+ .ctas .ustab{display:flex;position:relative;overflow:hidden;flex-wrap:wrap;align-content:center;column-gap:10px;row-gap:0;height:66px!important;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:0;font-size:18px;animation:uPulse 2s infinite .9s}
+ .ctas .ustab small{flex-basis:100%;text-align:center;font-size:12.5px;font-weight:600;opacity:.92;margin-top:-2px}
+ .ctas .ustab .umic{display:inline-block;animation:uMic 1.8s infinite}
+ .ctas .ustab .ulive{position:absolute;top:7px;right:10px;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;background:rgba(0,0,0,.18);padding:3px 7px;border-radius:99px}
+ .ctas .ustab .ulive i{width:7px;height:7px;border-radius:50%;background:#fecaca;animation:uDot 1s infinite}
+ .ctas .ustab::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:ctaShine 2.6s infinite 1.3s}
+ .sbar .sb1{background:linear-gradient(135deg,#10b981,#059669)!important;color:#fff!important;border:0!important;animation:uPulse 2s infinite}
+ .sbar .sb2{animation:ctaPulse 2s infinite .9s}
+}
+@media (max-width:760px){#aifab{display:none!important}.hsplit .aicard{display:none!important}}
+@media (prefers-reduced-motion:reduce){.ctas .tcta,.ctas .tcta::after,.ctas .tcta svg,.ctas .ustab,.ctas .ustab::after,.ctas .ustab .umic,.sbar .sb1,.sbar .sb2{animation:none!important}}
 </style>
-<div class="sbar" id="sbar"><a class="sb1" href="tel:02129093848" data-tel>📞 Ara</a><button class="sb2" type="button" data-open>Ücretsiz teklif al →</button></div>
+<div class="sbar" id="sbar"><button class="sb1" type="button" data-call><i class="sdot"></i>Kaça Usta</button><button class="sb2" type="button" data-open>Ücretsiz teklif al →</button></div>
 <script>(function(){
-var bar=document.getElementById('sbar'),cta=document.querySelector('.hero .ctas'),q=document.getElementById('qcard');
+var bar=document.getElementById('sbar'),cta=document.querySelector('.hero .ctas'),q=document.getElementById('qcard');var sb2=bar.querySelector('.sb2'),h=document.querySelector('.ctas .tcta');if(sb2&&h)sb2.addEventListener('click',function(e){e.preventDefault();h.click()});
 function upd(){var r=(cta||q).getBoundingClientRect();bar.classList.toggle('on',r.bottom<0||r.top>innerHeight)}
 addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,600);
 document.addEventListener('click',function(e){var t=e.target.closest('[data-tel]');if(t){try{window.hfT&&hfT('tel')}catch(x){}}},true);
