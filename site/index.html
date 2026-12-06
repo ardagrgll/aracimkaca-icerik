@@ -911,10 +911,10 @@ td select{min-height:38px;padding:6px 8px;font-size:14px}
   <div class="hin">
     <span class="pill up" style="--d:0s"><i></i>Türkiye'nin 81 ilinden araç alımı</span>
     <h1 class="up" style="--d:.1s">Aracınızı<br><span class="rot" id="rot"><span>hemen</span></span> satın.</h1>
-    <p class="lead up" style="--d:.2s">Birkaç bilgiyle yapay zeka destekli ön fiyatınızı alın. Uzman ekibimiz sizi arasın; ekspertizden noterde ödemeye kadar tüm süreci biz yönetelim.</p>
+    <p class="lead up dl" style="--d:.2s">Birkaç bilgiyle yapay zeka destekli ön fiyatınızı alın. Uzman ekibimiz sizi arasın; ekspertizden noterde ödemeye kadar tüm süreci biz yönetelim.</p><p class="leadm up" style="--d:.2s">Ücretsiz ön fiyat 2 dakikada. İlan yok, pazarlık yok.</p>
     <div class="hsplit">
      <div class="hleft">
-      <div class="qcard up" style="--d:.25s" id="qcard">
+      <div class="resume" id="resume" hidden></div><div class="qcard up" style="--d:.25s" id="qcard">
         <div class="qh"><span class="qlive"><i></i>30 saniyede başlayın</span><b>Aracınız kaç model?</b></div>
         <div class="qyw"><button type="button" class="qar l" id="qyl" aria-label="Önceki yıllar">‹</button><div class="qyears" id="qyears"></div><button type="button" class="qar r" id="qyr" aria-label="Sonraki yıllar">›</button></div>
         <div class="qmq" aria-hidden="true"><div class="qtrack" id="qtrack"></div></div>
@@ -922,6 +922,8 @@ td select{min-height:38px;padding:6px 8px;font-size:14px}
       </div>
       <div class="ctas up" style="--d:.3s">
         <button class="btn big" type="button" data-open>Hemen teklif al <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a class="btn big callb" href="tel:02129093848" data-tel><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Hemen arayın · 0212 909 38 48</a>
+        <p class="ctan">Form doldurmak istemiyorsanız arayın, fiyatı telefonda söyleyelim.</p>
         
       </div>
      </div>
@@ -1264,6 +1266,7 @@ function ticket(){
 }
 function render(dir){
  const k=STEPS[S.step];try{window.hfS&&hfS(k,carName())}catch(e){}
+ try{if(S.lead||k==='result')localStorage.removeItem('hf-prog');else if(S.step>0)localStorage.setItem('hf-prog',JSON.stringify({t:Date.now(),step:Math.min(S.step,SI('contact')),year:S.year,brand:S.brand,model:S.model,ver:S.ver,verName:S.verName,color:S.color||'',plate:S.plate||'',km:S.km,body:S.body,parts:S.parts,tram:S.tram,tramer:S.tramer,car:carName()}))}catch(e){}
  $st.innerHTML='<div class="scr s-'+k+(dir<0?' bk':'')+'">'+SCREENS[k]()+'</div>';$st.scrollTop=0;const sy=$st.querySelector('.say');if(sy)setTimeout(()=>typeSay(sy,sy.dataset.say),450);
  refreshCar();const road=$('road');road.style.setProperty('--p',S.step/(STEPS.length-1));road.classList.remove('go');void road.offsetWidth;if(dir)road.classList.add('go');
  $('back').disabled=S.step===0||k==='result';
@@ -1482,6 +1485,11 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 
 /* modal */
 const modal=$('modal');let lastFocus=null;
+function resumeInit(){const box=$('resume');if(!box)return;let P=null;try{P=JSON.parse(localStorage.getItem('hf-prog')||'null')}catch(e){}if(!P||!P.step||Date.now()-P.t>7*864e5||!P.year){box.hidden=true;return}
+ box.innerHTML='<span class="rsi">⏳</span><span class="rst"><b>Kaldığınız yerden devam edin</b><small>'+esc(P.car||'Aracınız')+' · '+(P.step+1)+'/'+(STEPS.length-1)+'. adım</small></span><button type="button" class="rsb" id="rsGo">Devam et →</button><button type="button" class="rsx" id="rsX" aria-label="Kapat">×</button>';box.hidden=false;
+ $('rsX').onclick=()=>{try{localStorage.removeItem('hf-prog')}catch(e){}box.hidden=true};
+ $('rsGo').onclick=()=>{['year','brand','model','ver','verName','color','plate','km','body','tram','tramer'].forEach(k=>{if(P[k]!==undefined&&P[k]!==null)S[k]=P[k]});if(P.parts)Object.assign(S.parts,P.parts);S.step=P.step;S.reach=P.step;try{window.hfT&&hfT('resume')}catch(e){}lastFocus=document.activeElement;modal.hidden=false;document.body.classList.add('lock');render(1);box.hidden=true}}
+setTimeout(resumeInit,300);
 function openM(e){if(S.lead&&STEPS[S.step]==='result'){const y=S.year;resetCar()}S.urgent=!!(e&&e.currentTarget&&e.currentTarget.hasAttribute('data-urgent'));if(S.urgent)setTimeout(()=>toast('Acil randevu: önce fiyatınızı çıkaralım'),700);lastFocus=document.activeElement;modal.hidden=false;document.body.classList.add('lock');render(0);setTimeout(()=>{const f=$st.querySelector('button,input');if(f)f.focus({preventScroll:true})},80)}
 function closeM(){modal.hidden=true;document.body.classList.remove('lock');if(lastFocus)lastFocus.focus()}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',openM));
@@ -1776,5 +1784,44 @@ const m=pv.querySelector('.vmouth');let k=0;(function lp(){if(vis&&m){k+=.18;con
  const hero=document.querySelector('.hero'),foot=document.querySelector('footer');let shown=false;const upd=()=>{const hb=hero?hero.getBoundingClientRect().bottom:0;const fb=foot?foot.getBoundingClientRect().top:1e9;const on=hb<80&&fb>innerHeight-40&&!document.querySelector('.call');if(on!==shown){shown=on;f.classList.toggle('on',on)}};addEventListener('scroll',upd,{passive:true});setInterval(upd,800);upd()})();
 </script>
 <script>document.addEventListener('pointerdown',function(e){if(e.target.closest('#wiz [data-close],#wiz .scrim')&&window.hfS)hfS('close','');if(!window.hfT)return;if(e.target.closest('#wiz,#qcard'))hfT('form');if(e.target.closest('[data-call]'))hfT('call')},true);</script>
+<style>
+.leadm{display:none}
+.ctas .callb{background:#fff;color:#0e1b2c;border:2px solid #0e1b2c;box-shadow:none}
+.ctas .callb:hover{background:#0e1b2c;color:#fff}
+.ctan{width:100%;margin:6px 0 0;font-size:13.5px;color:var(--mut)}
+.resume{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #fb923c;border-radius:18px;padding:12px 14px;margin:0 0 12px;text-align:left;box-shadow:0 8px 24px -12px rgba(234,88,12,.5)}
+.resume[hidden]{display:none}
+.resume .rsi{font-size:26px}.resume .rst{flex:1;min-width:0}.resume .rst b{display:block;font-size:15px;color:#9a3412}.resume .rst small{display:block;color:#7c2d12;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume .rsb{background:#ea580c;color:#fff;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.resume .rsx{background:none;border:0;color:#9a3412;font-size:20px;cursor:pointer;padding:4px}
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #e2e8f0;box-shadow:0 -10px 30px -12px rgba(15,23,42,.25);transform:translateY(110%);transition:transform .25s ease}
+.sbar.on{transform:none}
+.sbar a,.sbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;font:inherit;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer}
+.sbar .sb1{flex:0 0 34%;background:#fff;color:#0e1b2c;border:2px solid #0e1b2c}
+.sbar .sb2{background:#1f5eff;color:#fff;box-shadow:0 8px 20px -8px rgba(31,94,255,.7)}
+body.lock .sbar{display:none!important}
+@media (max-width:760px){
+ .sbar{display:flex}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .hero{min-height:0;padding:16px 14px 26px}
+ .hero .pill{margin-bottom:8px;font-size:12.5px}
+ .hero h1{font-size:clamp(30px,8.6vw,38px)!important;line-height:1.05}
+ .hero .lead.dl{display:none}
+ .leadm{display:block;margin:8px 0 14px;font-size:15.5px;color:var(--mut);font-weight:600}
+ .ctas{flex-direction:column;flex-wrap:nowrap;gap:8px;margin-top:12px!important}
+ .ctas .btn{flex:0 0 auto!important}
+ .ctas .btn.big{width:100%;justify-content:center;height:58px;font-size:18px}
+ .ctas .callb{height:54px!important;font-size:16.5px!important}
+ .ctan{text-align:center}
+ .urg{width:100%;justify-content:center}
+}
+</style>
+<div class="sbar" id="sbar"><a class="sb1" href="tel:02129093848" data-tel>📞 Ara</a><button class="sb2" type="button" data-open>Ücretsiz teklif al →</button></div>
+<script>(function(){
+var bar=document.getElementById('sbar'),cta=document.querySelector('.hero .ctas'),q=document.getElementById('qcard');
+function upd(){var r=(cta||q).getBoundingClientRect();bar.classList.toggle('on',r.bottom<0||r.top>innerHeight)}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,600);
+document.addEventListener('click',function(e){var t=e.target.closest('[data-tel]');if(t){try{window.hfT&&hfT('tel')}catch(x){}}},true);
+})();</script>
 </body>
 </html>
