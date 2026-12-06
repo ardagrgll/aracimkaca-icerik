@@ -64,7 +64,7 @@ h1{font-size:clamp(21px,5.5vw,30px);margin:2px 0;line-height:1.2}.sub{color:#647
 .er{color:#dc2626;font-weight:700;margin-top:8px;min-height:1em;font-size:14px}
 .done{text-align:center;padding:6px 0 4px}.done .big{font-size:clamp(28px,8vw,40px);font-weight:800;color:#1f5eff;margin:6px 0}.done .ic{font-size:46px}
 .krk h2{margin:0 0 8px;font-size:18px}.krw{display:flex;flex-direction:column;gap:12px;align-items:center}.dmap{width:min(100%,260px);height:auto;display:block}.kl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:14px;font-weight:600}.kl span{display:flex;align-items:center;gap:8px}.kl i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid #cfd4db}.kt{margin:10px 0 0;color:#334155;font-weight:600;text-align:center}
-.cd{font-size:18px}.cd span{display:inline-block;min-width:1.6em;margin-left:6px;background:rgba(255,255,255,.25);border-radius:999px;padding:0 8px}.cdbar{height:6px;background:#e5ecff;border-radius:999px;margin-top:10px;overflow:hidden}.cdbar i{display:block;height:100%;width:100%;background:#1f5eff}.lnk{display:block;margin:10px auto 0;border:0;background:none;color:#64748b;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}.gwho{text-align:center;font-size:13px;color:#475569;margin-top:8px}.gwho .lnk{display:inline;margin:0;font-size:13px}
+.sh.mid{align-items:center;background:rgba(4,8,16,.88)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}.sh.mid .shb{border-radius:22px;max-width:420px;box-shadow:0 30px 80px rgba(0,0,0,.45);transform:scale(.94)}.sh.mid.on .shb{transform:none}.sh.mid .shh h2{font-size:20px}.cd{font-size:18px;padding:18px!important}.cd span{display:inline-block;min-width:1.6em;margin-left:6px;background:rgba(255,255,255,.25);border-radius:999px;padding:0 8px}.cdbar{height:6px;background:#e5ecff;border-radius:999px;margin-top:10px;overflow:hidden}.cdbar i{display:block;height:100%;width:100%;background:#1f5eff}.lnk{display:block;margin:10px auto 0;border:0;background:none;color:#64748b;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}.gwho{text-align:center;font-size:13px;color:#475569;margin-top:8px}.gwho .lnk{display:inline;margin:0;font-size:13px}
 .err{text-align:center;padding:60px 20px;color:#64748b}
 </style></head>
 <body><header><a href="/">aracım<span>kaça?</span></a><span class="live" id="lv" hidden><i class="dot"></i>Satışta</span></header><main id="m"><div class="card err">Yükleniyor…</div></main>
@@ -112,7 +112,7 @@ if(!d.opt)return;
 const BAR=document.getElementById('bar'),SH=document.getElementById('sh'),SB=document.getElementById('shb');
 const paint=()=>{document.getElementById('b1').innerHTML=btn('ob1')+(!sira?who():'');{const go=document.getElementById('gout');if(go)go.onclick=async()=>{try{localStorage.removeItem(GK);await fetch('/api/pub/galerici',{method:'DELETE',credentials:'same-origin'})}catch(e){}G=null;paint()}}BAR.innerHTML='<div class="p"><small>'+(d.price?(fee?'Toplam (opsiyon dahil)':'Satış fiyatı'):esc(d.car))+'</small><b>'+(d.price?tl(d.price+fee):'')+'</b></div>'+btn('ob2');['ob1','ob2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=open})};
 const io=new IntersectionObserver(e=>BAR.classList.toggle('on',!e[0].isIntersecting),{threshold:0});
-const close=()=>{SH.classList.remove('on');document.body.style.overflow=''};
+const close=()=>{SH.classList.remove('on','mid');document.body.style.overflow=''};
 SH.addEventListener('click',e=>{if(e.target===SH||e.target.closest('[data-x]'))close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 /* galerici hesabı: bir kez bilgi verir, bu cihazda hatırlanır; sonra tek dokunuşla opsiyonlar */
 const gk=()=>{try{return localStorage.getItem(GK)||''}catch(e){return''}};
@@ -125,7 +125,7 @@ async function open(){
   if(sira){SB.innerHTML=doneHTML(sira,true);bindCancel();SH.classList.add('on');document.body.style.overflow='hidden';return}
   if(G){ // kayıtlı galerici: 5 sn içinde tekrar basarak onaylar, basmazsa vazgeçilmiş sayılır
     let n=5,tm;SB.innerHTML='<div class="shh"><h2>🔖 Opsiyonu onaylıyor musunuz?</h2><button class="x" data-x aria-label="Vazgeç">✕</button></div><p><b>'+esc(d.car)+'</b>'+(d.price?' · '+tl(d.price)+(fee?' + '+tl(fee)+' opsiyon bedeli':''):'')+'<br>'+esc(G.firm||G.name)+' olarak opsiyonlanacak.</p><button class="go cd" id="ocf">Onaylıyorsanız tekrar basın <span id="ocn">5</span></button><div class="cdbar"><i id="ocb"></i></div><button class="lnk" data-x>Vazgeç, araca dön</button>';
-    SH.classList.add('on');document.body.style.overflow='hidden';
+    SH.classList.add('on','mid');document.body.style.overflow='hidden';
     const bar=document.getElementById('ocb');requestAnimationFrame(()=>{bar.style.transition='width 5s linear';bar.style.width='0%'});
     const stop=()=>clearInterval(tm);SH.addEventListener('click',e=>{if(e.target===SH||e.target.closest('[data-x]'))stop()},{once:true});
     tm=setInterval(()=>{n--;const c=document.getElementById('ocn');if(c)c.textContent=n;if(n<=0){stop();close();window.scrollTo({top:0,behavior:'smooth'})}},1000);
