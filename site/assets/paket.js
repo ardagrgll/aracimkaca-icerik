@@ -142,23 +142,27 @@
     const tot = () => { const pr = num('#pkPp'), fe = w.querySelector('#pkOp').checked ? num('#pkFe') : 0; w.querySelector('#pkTot').innerHTML = pr ? 'Linkte görünecek: <b>Satış ' + tl(pr) + '</b>' + (fe ? ' + <b>opsiyon ' + tl(fe) + '</b> = <b>' + tl(pr + fe) + '</b>' : '') : '' };
     w.querySelectorAll('#pkPp,#pkFe,#pkOp').forEach(i => i.addEventListener('input', tot)); w.querySelector('#pkOp').addEventListener('change', tot); tot();
     const showLink = () => { w.querySelector('#pkLk').innerHTML = x.token ? '<input class="pkin" readonly value="' + esc(link()) + '" onclick="this.select()">' : '<span class="pkm-s">Paylaşınca link oluşur.</span>'; w.querySelector('#pkUn').hidden = !x.token }; showLink();
-    const save = async () => { const pb = { showPrice: w.querySelector('#pkSp').checked, price: num('#pkPp'), fee: num('#pkFe'), opt: w.querySelector('#pkOp').checked, note: w.querySelector('#pkPn').value }; const n = await patch(x.id, { pub: pb, share: 1, st: 'paylasildi' }); Object.assign(x, n); showLink() };
+    const save = async (quiet) => { const pb = { showPrice: w.querySelector('#pkSp').checked, price: num('#pkPp'), fee: num('#pkFe'), opt: w.querySelector('#pkOp').checked, note: w.querySelector('#pkPn').value }; const n = await patch(x.id, Object.assign({ pub: pb, share: 1 }, quiet ? {} : { st: 'paylasildi' })); Object.assign(x, n); showLink() };
     const imgFiles = async () => Promise.all(imgs.map(async (u, i) => { const bl = await blobOf(u); return new File([bl], fileName(x) + '-' + (i + 1) + '.jpg', { type: bl.type || 'image/jpeg' }) }));
     let pdfCache = null; const pdfFile = async () => pdfCache || (pdfCache = new File([await buildPdf(x, link())], fileName(x) + '.pdf', { type: 'application/pdf' }));
     const busy = async (b, fn) => { const t = b.innerHTML; b.disabled = true; b.innerHTML = '⏳ Hazırlanıyor…'; try { await fn() } catch (e) { if (e && e.name !== 'AbortError') toast(e.message || 'Hata') } b.disabled = false; b.innerHTML = t };
     const canFiles = f => navigator.share && navigator.canShare && navigator.canShare({ files: f });
     /* paylaşım iki adım: 1) dosyalar hazırlanır  2) dokununca telefonun paylaş menüsü açılır (iPhone, paylaşımı ancak doğrudan dokunuşla açar) */
-    let ready = null; const AL = w.querySelector('#pkAll'), alT = AL.innerHTML;
-    const linkStep = () => { AL.innerHTML = '🔗 Son adım: linki WhatsApp’ta gönder <small>aynı sohbete link mesajı</small>'; AL.dataset.step = 'link' };
+    let ready = null, prep = null; const AL = w.querySelector('#pkAll'), alT = AL.innerHTML, mobile = !!(navigator.share && navigator.canShare);
+    const linkStep = () => { AL.innerHTML = '🔗 Son adım: linki gönder <small>dokun, aynı kişiyi seç</small>'; AL.dataset.step = 'link' };
+    const prepare = () => prep || (prep = (async () => { await save(true); pdfCache = null; const ims = await imgFiles(), pdf = await pdfFile(); ready = { ims, pdf, all: [...ims, pdf] }; if (!AL.dataset.step) AL.innerHTML = alT })().catch(er => { prep = null; throw er }));
+    // telefonda dosyalar pencere açılınca hazırlanır: Paylaş'a tek dokunuşla telefonun paylaş menüsü açılır, WhatsApp ve kişi oradan seçilir
+    if (mobile) { AL.innerHTML = '⏳ Paylaşım hazırlanıyor…'; prepare().catch(() => { AL.innerHTML = alT }); let tm; w.querySelectorAll('#pkPp,#pkFe,#pkOp,#pkSp,#pkPn').forEach(i => i.addEventListener('input', () => { ready = null; prep = null; clearTimeout(tm); AL.innerHTML = '⏳ Paylaşım hazırlanıyor…'; tm = setTimeout(() => prepare().catch(() => { AL.innerHTML = alT }), 900) })) }
     AL.onclick = () => {
-      if (AL.dataset.step === 'link') { window.open('https://wa.me/?text=' + encodeURIComponent(text()), '_blank'); AL.innerHTML = alT; AL.dataset.step = ''; ready = null; return }
+      if (AL.dataset.step === 'link') { const t = text(); AL.innerHTML = alT; AL.dataset.step = ''; if (mobile) navigator.share({ text: t }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); return }
       if (ready) {
-        const r = ready; ready = null; AL.innerHTML = alT;
-        if (canFiles(r.all)) { navigator.share({ files: r.all, text: text() }).then(linkStep).catch(er => { if (er && er.name !== 'AbortError') { toast('Paylaşılamadı: ' + er.message); if (canFiles(r.ims)) { ready = r; AL.innerHTML = '📤 Sadece fotoğrafları paylaş <small>PDF’i “📄 PDF” ile ayrıca gönder</small>'; r.all = r.ims } } }); return }
+        const r = ready;
+        if (mobile) { const files = canFiles(r.all) ? r.all : r.ims; navigator.share({ files, text: text() }).then(() => { patch(x.id, { st: 'paylasildi' }).catch(() => {}); linkStep(); if (files !== r.all) toast('PDF’i “📄 PDF” ile ayrıca gönder') }).catch(er => { if (er && er.name !== 'AbortError') toast('Paylaşılamadı: ' + er.message) }); return }
         r.ims.forEach((f, i) => setTimeout(() => download(f, f.name), i * 350)); setTimeout(() => download(r.pdf, r.pdf.name), r.ims.length * 350 + 200);
-        window.open('https://wa.me/?text=' + encodeURIComponent(text()), '_blank'); toast('Fotoğraflar ve PDF indirildi. WhatsApp’ta sohbeti seçip dosyaları sürükle, link mesajı açıldı.'); return;
+        window.open('https://wa.me/?text=' + encodeURIComponent(text()), '_blank'); patch(x.id, { st: 'paylasildi' }).catch(() => {}); toast('Fotoğraflar ve PDF indirildi. WhatsApp’ta kişiyi seçip dosyaları sürükle, link mesajı açıldı.'); return;
       }
-      busy(AL, async () => { await save(); pdfCache = null; const ims = await imgFiles(), pdf = await pdfFile(); ready = { ims, pdf, all: [...ims, pdf] } }).then(() => { if (ready) AL.innerHTML = '✅ Hazır — paylaşmak için dokun <small>' + ready.ims.length + ' fotoğraf + PDF, sonra link</small>' });
+      if (mobile) { toast('Paylaşım hazırlanıyor, birkaç saniye sonra tekrar dokun'); prepare().catch(er => toast(er.message)); return }
+      busy(AL, async () => { await prepare() }).then(() => { if (ready) AL.onclick() });
     };
     let rImg = null; const BI = w.querySelector('#pkImg'); BI.onclick = () => { if (rImg) { const f = rImg; rImg = null; BI.innerHTML = '📷 Fotoğraflar'; if (canFiles(f)) navigator.share({ files: f }).catch(er => er.name !== 'AbortError' && toast(er.message)); else f.forEach((x, i) => setTimeout(() => download(x, x.name), i * 350)); return } busy(BI, async () => { await save(); rImg = await imgFiles() }).then(() => { if (rImg) BI.innerHTML = '✅ Dokun: fotoğrafları paylaş' }) };
     let rPdf = null; const BP = w.querySelector('#pkPdf'); BP.onclick = () => { if (rPdf) { const f = rPdf; rPdf = null; BP.innerHTML = '📄 PDF'; if (canFiles([f])) navigator.share({ files: [f] }).catch(er => er.name !== 'AbortError' && toast(er.message)); else download(f, f.name); return } busy(BP, async () => { await save(); pdfCache = null; rPdf = await pdfFile() }).then(() => { if (rPdf) BP.innerHTML = '✅ Dokun: PDF’i paylaş' }) };
