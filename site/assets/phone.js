@@ -32,7 +32,7 @@
 #hfrep{position:fixed;inset:0;z-index:330;background:#0f172a99;display:grid;place-items:center;padding:16px}#hfrep .bx{background:#fff;color:#0f172a;border-radius:20px;max-width:460px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 30px 70px -20px #000a}
 #hfrep .top{padding:18px 20px;background:linear-gradient(135deg,#1f5eff,#7c3aed);color:#fff;border-radius:20px 20px 0 0;display:flex;gap:14px;align-items:center}#hfrep .sc{width:64px;height:64px;border-radius:50%;background:#fff;color:#1f5eff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none}
 #hfrep .top b{display:block;font-size:17px}#hfrep .top small{opacity:.85}#hfrep .bd{padding:16px 20px}#hfrep h5{margin:12px 0 6px;font-size:13px;color:#64748b}#hfrep ul{margin:0;padding-left:18px;font-size:14px}#hfrep li{margin:3px 0}#hfrep .ok{color:#0b7a43}#hfrep .no{color:#d92d20}
-#hfrep .tip{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}#hfrep .bt{display:flex;gap:8px;padding:0 20px 18px}#hfrep .bt button{flex:1;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer}#hfrep .bt .p{background:#1f5eff;color:#fff}#hfrep .bt .s{background:#f1f5f9}
+#hfrep .hfr-tip{position:static;transform:none;white-space:normal;color:#713f12;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}#hfrep .bt{display:flex;gap:8px;padding:0 20px 18px}#hfrep .bt button{flex:1;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer}#hfrep .bt .p{background:#1f5eff;color:#fff}#hfrep .bt .s{background:#f1f5f9}
 /* gelen arama: ortada açık renk kart */
 #hfcall.ring{inset:0!important;margin:auto!important;height:max-content;width:min(560px,calc(100vw - 28px))!important;background:#fff;color:#0f172a;border-radius:28px;box-shadow:0 0 0 100vmax #0f172a8c,0 40px 90px -20px #0f172a;z-index:340;overflow:hidden}
 #hfcall.ring .rtop{display:flex;align-items:center;gap:12px;padding:18px 22px;background:linear-gradient(135deg,#ecfdf5,#eff6ff);border-bottom:1px solid #e2e8f0}
@@ -106,7 +106,7 @@
     const short = dur < 40; const tip = short ? 'Görüşme çok kısa sürdü (' + dur + ' sn). Müşteri meşgulse geri arama saatini mutlaka al.' : miss.length ? TIP[miss[0][0]] : 'Tüm adımları tamamladın, harika görüşme!';
     const R = { t: Date.now(), dur, score, ok: ok.map(c => c[1]), miss: miss.map(c => c[1]), lid: info.lid || '', name: info.name || '', tip, lines: G.lines.slice(-300), flags: Object.values(G.flags), mic: !!G.mic, dir: info.dir || 'out' };
     const d = document.createElement('div'); d.id = 'hfrep';
-    d.innerHTML = '<div class="bx"><div class="top"><span class="sc">' + score + '</span><div><b>Görüşme raporu</b><small>' + esc(info.name || '') + ' · ' + Math.floor(dur / 60) + ' dk ' + (dur % 60) + ' sn</small></div></div><div class="bd">' + (ok.length ? '<h5>Yaptıkların</h5><ul>' + ok.map(c => '<li class="ok">✓ ' + esc(c[1]) + '</li>').join('') + '</ul>' : '') + (miss.length ? '<h5>Unuttukların</h5><ul>' + miss.map(c => '<li class="no">✕ ' + esc(c[1]) + '</li>').join('') + '</ul>' : '') + '<div class="tip">💡 ' + esc(tip) + '</div></div><div class="bt">' + (info.lid && window.HFPhone.openLead ? '<button class="p" data-r="lead">Talebi güncelle</button>' : '') + '<button class="s" data-r="x">Kapat</button></div></div>';
+    d.innerHTML = '<div class="bx"><div class="top"><span class="sc">' + score + '</span><div><b>Görüşme raporu</b><small>' + esc(info.name || '') + ' · ' + Math.floor(dur / 60) + ' dk ' + (dur % 60) + ' sn</small></div></div><div class="bd">' + (ok.length ? '<h5>Yaptıkların</h5><ul>' + ok.map(c => '<li class="ok">✓ ' + esc(c[1]) + '</li>').join('') + '</ul>' : '') + (miss.length ? '<h5>Unuttukların</h5><ul>' + miss.map(c => '<li class="no">✕ ' + esc(c[1]) + '</li>').join('') + '</ul>' : '') + '<div class="hfr-tip">💡 ' + esc(tip) + '</div></div><div class="bt">' + (info.lid && window.HFPhone.openLead ? '<button class="p" data-r="lead">Talebi güncelle</button>' : '') + '<button class="s" data-r="x">Kapat</button></div></div>';
     document.body.appendChild(d); d.onclick = e => { const b = e.target.closest('[data-r]'); if (e.target === d || (b && b.dataset.r === 'x')) d.remove(); if (b && b.dataset.r === 'lead') { d.remove(); window.HFPhone.openLead(info.lid) } };
     try { fetch('/api/santral/report', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(R) }) } catch (e) {}
     if (window.HFPhone.onReport) try { window.HFPhone.onReport(R) } catch (e) {}
@@ -147,7 +147,7 @@
     ua.start();
   }
 
-  function watch(sess) { const pc = sess.connection; if (!pc || pc._hfw) return; pc._hfw = 1; pc.addEventListener('connectionstatechange', () => { if (['failed', 'closed'].includes(pc.connectionState) && P.sess === sess) { try { sess.terminate() } catch (e) {} end('Bağlantı kapandı') } }); let last = -1, still = 0; const iv = setInterval(async () => { if (P.sess !== sess) { clearInterval(iv); return } try { const st = await pc.getStats(); let n = 0; st.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') n += r.packetsReceived || 0 }); if (n === last && P.live) { still++; if (still >= 3) { clearInterval(iv); try { sess.terminate() } catch (e) {} end('Karşı taraf kapattı') } } else still = 0; last = n } catch (e) {} }, 3000) }
+  function watch(sess) { const pc = sess.connection; if (!pc || pc._hfw) return; pc._hfw = 1; pc.addEventListener('connectionstatechange', () => { if (['failed', 'closed'].includes(pc.connectionState) && P.sess === sess) { try { sess.terminate() } catch (e) {} end('Bağlantı kapandı') } }); let last = -1, still = 0; const iv = setInterval(async () => { if (P.sess !== sess) { clearInterval(iv); return } try { const st = await pc.getStats(); let n = 0; st.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') n += r.packetsReceived || 0 }); if (n === last && P.live && sess.isEstablished && sess.isEstablished()) { still++; if (still >= 3) { clearInterval(iv); try { sess.terminate() } catch (e) {} end('Karşı taraf kapattı') } } else still = 0; last = n } catch (e) {} }, 3000) }
   function attach(sess) {
     const pc = sess.connection; if (!pc) return; watch(sess);
     const play = () => { const a = $('#hfaud'); const st = new MediaStream(); pc.getReceivers().forEach(r => r.track && st.addTrack(r.track)); a.srcObject = st; a.play().catch(() => {}) };
@@ -167,11 +167,13 @@
   async function onSession(sess, orig) {
     if (P.sess && P.sess !== sess) { try { sess.terminate({ status_code: 486, reason_phrase: 'Busy Here' }) } catch (e) {} return }
     P.sess = sess; P.muted = false; P.cardD = null;
+    // ICE adaylarını uzun süre bekleme: ilk dış (srflx) aday gelince ya da 1 sn sonra cevabı gönder (yoksa santral dahili kolunu düşürüyor)
+    { let it; sess.on('icecandidate', e => { if (e.candidate && / typ srflx /.test(e.candidate.candidate)) { clearTimeout(it); e.ready() } else { clearTimeout(it); it = setTimeout(() => e.ready(), 1000) } }) }
     const num = (sess.remote_identity && sess.remote_identity.uri && sess.remote_identity.uri.user) || '';
     const auto = P.pend && Date.now() - P.pend.t < 45000;
     if (orig === 'remote' && auto) {
-      P.info = P.pend.info; P.pend = null; P.t0 = Date.now(); card('out-wait'); setTimeout(() => { if (P.sess === sess) goLive() }, 1500);
-      sess.on('confirmed', () => { P.t0 = Date.now(); if (!P.live) goLive() });
+      P.info = P.pend.info; P.pend = null; P.t0 = Date.now(); card('out-wait');
+      sess.on('accepted', () => { if (!P.live) goLive() }); sess.on('confirmed', () => { P.t0 = Date.now(); if (!P.live) goLive() });
       sess.on('peerconnection', () => attach(sess)); try { sess.answer(OPTS) } catch (e) { end('Açılamadı') } attach(sess);
     } else if (orig === 'remote') {
       P.info = { name: 'Gelen arama', car: '', note: '', dir: 'in' }; P.quiet = 0;
