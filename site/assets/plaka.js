@@ -67,7 +67,7 @@
       const d = g.getImageData(0, 0, N, N).data, A = N * N, f = new Float32Array(3 * A), M = [.485, .456, .406], S = [.229, .224, .225];
       for (let i = 0, j = 0; i < A; i++, j += 4) for (let ch = 0; ch < 3; ch++) f[i + ch * A] = (d[j + ch] / 255 - M[ch]) / S[ch];
       const o = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, N, N]) }), z = o[s.outputNames[0]].data; let m = -1e9; for (const v of z) if (v > m) m = v; let sum = 0; const p = Array.from(z, v => { const e = Math.exp(v - m); sum += e; return e }).map(v => v / sum);
-      const P = L => L.reduce((a, i) => a + p[i], 0), pe = P(EXT), pi = P(INT), pd = P(DET);
+      const P = L => L.reduce((a, i) => a + p[i], 0), pe = P(EXT), pi = P(INT), pd = P(DET); cv._pe = pe / Math.max(.05, pe + pi + pd);
       if (plates && plates.length && pe + pd > pi) return 'dis';
       if (pe >= pi && pe >= pd && pe > .08) return 'dis'; if (pi >= pd && pi > .06) return 'ic'; if (pd > .06) return 'detay';
       return plates && plates.length ? 'dis' : 'detay';
@@ -153,6 +153,18 @@
     st.plates = found.map(b => ({ q: fitQuad(cv, b) }));
     if (o.face !== false) { try { st.blurs = await detectFaces(cv) } catch (e) { console.warn(e) } }
     return { st, err, cat };
+  }
+  /* kapak puanı: aracın dışını en iyi gösteren, net ve iyi pozlanmış yatay fotoğraf öne çıkar */
+  function score(cv, st) {
+    try {
+      const N = 160, k = N / Math.max(cv.width, cv.height), w = Math.max(8, Math.round(cv.width * k)), h = Math.max(8, Math.round(cv.height * k)), c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h).data, Y = new Float32Array(w * h); let sum = 0, dark = 0, light = 0;
+      for (let i = 0, j = 0; i < Y.length; i++, j += 4) { const v = .299 * d[j] + .587 * d[j + 1] + .114 * d[j + 2]; Y[i] = v; sum += v; if (v < 25) dark++; if (v > 245) light++ }
+      let lap = 0, n = 0; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, l = 4 * Y[i] - Y[i - 1] - Y[i + 1] - Y[i - w] - Y[i + w]; lap += l * l; n++ }
+      const mean = sum / Y.length, sharp = Math.min(1, Math.sqrt(lap / Math.max(1, n)) / 40), expo = 1 - Math.min(1, Math.abs(mean - 125) / 125) - (dark + light) / Y.length;
+      const pl = st && st.plates ? st.plates.length : 0, faces = st && st.blurs ? st.blurs.filter(b => b.face).length : 0;
+      return (cv._pe == null ? .5 : cv._pe) * 2 + (pl ? .8 : 0) + sharp + expo + (cv.width >= cv.height ? .4 : 0) - faces * .3;
+    } catch (e) { return 0 }
   }
   /* ---------- çizim ---------- */
   const FONT = s => '800 ' + s + 'px "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif';
@@ -296,5 +308,5 @@
     '.hfe-h{font-size:12.5px;color:#475569;min-height:16px}.hfe-th{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.hfe-th button{position:relative;flex:none;border:2px solid transparent;border-radius:9px;padding:0;background:none;cursor:pointer}.hfe-th button.on{border-color:#1f5eff}.hfe-th img{width:70px;height:52px;object-fit:cover;border-radius:7px;display:block}.hfe-th span{position:absolute;right:3px;top:3px;background:rgba(14,27,44,.75);color:#fff;border-radius:6px;font-size:10.5px;padding:0 5px}.hfe-th .ok span{background:#16a34a}' +
     '.hfe-nv{display:grid;grid-template-columns:1fr 2fr;gap:8px}.hfe-nv .ok{background:#1f5eff;color:#fff}@media(max-width:560px){.hfe{padding:0}.hfe-b{border-radius:0}.hfe-tl button{font-size:11.5px;padding:10px 2px}}';
   document.head.appendChild(css);
-  window.HFplaka = { load, analyze, render, thumbOf, cover, editor, warm: () => session().catch(() => {}), detectPlates, fitQuad };
+  window.HFplaka = { load, analyze, score, render, thumbOf, cover, editor, warm: () => session().catch(() => {}), detectPlates, fitQuad };
 })();
