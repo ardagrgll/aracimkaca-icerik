@@ -1,0 +1,127 @@
+/* aracımkaça — panel WhatsApp sohbetleri (çalışan + yönetim ortak) */
+(function () {
+  'use strict';
+  const W = window.HFWA = { un: 0, fl: 0, onCount: null };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const j = async (u, o) => { const r = await fetch(u, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, o || {})); const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error || ('Hata ' + r.status)); e.d = d; throw e } return d };
+  const hm = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  const dlab = t => { const d = new Date(t), n = new Date(); const y = new Date(); y.setDate(n.getDate() - 1); return d.toDateString() === n.toDateString() ? 'Bugün' : d.toDateString() === y.toDateString() ? 'Dün' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) };
+  const rel = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'şimdi' : s < 3600 ? Math.floor(s / 60) + ' dk' : s < 86400 ? hm(t) : new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) };
+  const toast = m => { if (window.toast) return window.toast(m); alert(m) };
+  const ADMIN = /^\/yonetim/.test(location.pathname);
+  const WAI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.7.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
+
+  const css = `.wa{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 150px);min-height:480px;background:#fff;border:1px solid #e6ebf3;border-radius:18px;overflow:hidden}
+.wa-l{border-right:1px solid #eef1f6;display:flex;flex-direction:column;min-height:0}.wa-l .hd{padding:14px;border-bottom:1px solid #eef1f6}.wa-l input{width:100%;padding:10px 12px;border:1px solid #e3e8f0;border-radius:11px;font:inherit;outline:0}.wa-l input:focus{border-color:#1f5eff}
+.wa-tl{overflow:auto;flex:1}.wa-th{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid #f3f5f9;cursor:pointer;align-items:center}.wa-th:hover{background:#f7f9fd}.wa-th.on{background:#eef3ff}
+.wa-av{width:42px;height:42px;border-radius:50%;background:#e8f8ef;color:#14a34b;display:grid;place-items:center;font-weight:800;flex:none;position:relative}.wa-av .fl{position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:#ef4444;border:2px solid #fff}
+.wa-th .m{flex:1;min-width:0}.wa-th b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-th small{display:block;color:#6b7a90;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-th .r{text-align:right;font-size:11.5px;color:#8a97ab;flex:none}.wa-th .bd{display:inline-block;margin-top:4px;min-width:20px;padding:1px 6px;border-radius:10px;background:#25d366;color:#fff;font-weight:800;font-size:11.5px;text-align:center}
+.wa-r{display:flex;flex-direction:column;min-height:0;background:#f4f1ea}.wa-hd{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #eef1f6}.wa-hd b{font-size:15.5px}.wa-hd small{display:block;color:#6b7a90;font-size:12.5px}.wa-hd .sp{flex:1}
+.wa-hd .pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;background:#e8f8ef;color:#14833d}.wa-hd .pill.off{background:#fff4e5;color:#b45309}
+.wa-ms{flex:1;overflow:auto;padding:16px 6%;display:flex;flex-direction:column;gap:4px}.wa-day{align-self:center;background:#fff;color:#5b6b82;font-size:12px;font-weight:700;padding:4px 12px;border-radius:9px;margin:10px 0 6px;box-shadow:0 1px 1px #0000000d}
+.wa-b{max-width:72%;padding:7px 10px 5px;border-radius:12px;background:#fff;box-shadow:0 1px 1px #0000001a;font-size:14.5px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;position:relative}.wa-b.wo{align-self:flex-end;background:#d9fdd3}.wa-b.wi{align-self:flex-start}
+.wa-b .wtm{display:block;text-align:right;font-size:11px;color:#667781;margin-top:2px}.wa-b .wwho{display:block;font-size:11.5px;font-weight:800;color:#1f5eff;margin-bottom:2px}.wa-b img,.wa-b video{display:block;min-width:160px;min-height:120px;object-fit:cover;background:#e9edef;max-width:280px;max-height:320px;border-radius:9px;cursor:zoom-in;margin-bottom:3px}
+.wa-b.wfx{outline:2px solid #ef4444}.wa-b.wbl{background:#fee2e2;align-self:flex-end}.wa-b .wfg{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#b91c1c}
+.wa-in{display:flex;gap:10px;padding:12px 14px;background:#f0f2f5;align-items:flex-end}.wa-in textarea{flex:1;resize:none;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-size:15px;max-height:140px;outline:0}
+.wa-in button{border:0;background:#25d366;color:#fff;font-weight:800;border-radius:12px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}.wa-in button:disabled{opacity:.5}.wa-in .tp{background:#1f5eff}
+.wa-cl{padding:12px 16px;background:#fff8eb;color:#92400e;font-size:13.5px;display:flex;gap:12px;align-items:center;border-top:1px solid #fde7c2}.wa-cl button{margin-left:auto;border:0;background:#1f5eff;color:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.wa-emp{display:grid;place-items:center;flex:1;color:#6b7a90;text-align:center;padding:30px}.wa-emp b{display:block;color:#0e1b2c;font-size:17px;margin:10px 0 4px}
+.wa-lb{position:fixed;inset:0;background:#0b1220e6;z-index:9999;display:grid;place-items:center;cursor:zoom-out}.wa-lb img{max-width:94vw;max-height:88vh;border-radius:10px}.wa-lb a{position:fixed;top:18px;right:20px;background:#fff;color:#0e1b2c;padding:9px 14px;border-radius:10px;font-weight:700;text-decoration:none}
+.waph{margin-top:18px}.waph h3{display:flex;align-items:center;gap:8px;margin:0 0 8px}.waph .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.waph .g img,.waph .g .vd{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#eef1f6;display:grid;place-items:center;font-size:12px;color:#64748b}
+.waph .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.waph .wb{border:1px solid #d6f5e1;background:#effcf4;color:#14833d;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
+.wa-warn{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#fff8eb;color:#92400e;font-size:13.5px}
+@media(max-width:860px){.wa{grid-template-columns:1fr;height:auto}.wa.sel .wa-l{display:none}.wa:not(.sel) .wa-r{display:none}.wa-r{height:calc(100vh - 130px)}.wa-b{max-width:88%}}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function lightbox(u) { const d = document.createElement('div'); d.className = 'wa-lb'; d.innerHTML = '<img src="' + esc(u) + '" alt=""><a href="' + esc(u) + '?dl=1">İndir</a>'; d.onclick = e => { if (e.target.tagName !== 'A') d.remove() }; document.body.appendChild(d) }
+  document.addEventListener('click', e => { const im = e.target.closest('[data-walb]'); if (im) { e.preventDefault(); lightbox(im.dataset.walb) } });
+
+  /* okunmamış sayısı (menü rozeti) */
+  let prevUn = -1;
+  async function count() {
+    try {
+      const d = await j('/api/wa/threads'); W.T = d; W.un = d.unread || 0; W.fl = d.flags || 0;
+      if (prevUn >= 0 && W.un > prevUn) { try { if (Notification.permission === 'granted' && document.hidden) new Notification('aracımkaça · WhatsApp', { body: 'Yeni WhatsApp mesajı', icon: '/favicon.svg' }) } catch (e) {} if (!(W.cur && document.querySelector('.wa'))) toast('💬 Yeni WhatsApp mesajı') }
+      const sig2 = W.un + '|' + W.fl; if (sig2 !== W._sig) { W._sig = sig2; try { if (W.onCount) W.onCount(W.un, W.fl); else if (window.renderNav && document.querySelector('#sb .ni')) window.renderNav() } catch (e) {} } prevUn = W.un;
+      if (document.querySelector('.wa')) paintList();
+    } catch (e) {}
+  }
+  setInterval(count, 12000); setTimeout(count, 1500);
+
+  /* sohbet ekranı */
+  let host = null, Q = '', timer = 0;
+  W.view = function (el, lid) {
+    host = el; W.cur = lid || W.cur || '';
+    el.innerHTML = '<div class="ph"><div><h1>WhatsApp</h1><p>' + (ADMIN ? 'Tüm müşteri yazışmaları. Şüpheli mesajlar kırmızı işaretlenir.' : 'Müşterilerinle şirket WhatsApp\'ından yazış. Numaralar gizlidir, fotoğraflar talebe otomatik kaydedilir.') + '</p></div></div><div id="waW"></div><div class="wa' + (W.cur ? ' sel' : '') + '" id="wa"><div class="wa-l"><div class="hd"><input id="waQ" placeholder="İsim, talep no, araç ara" value="' + esc(Q) + '"></div><div class="wa-tl" id="waTL"></div></div><div class="wa-r" id="waR"></div></div>';
+    el.querySelector('#waQ').oninput = e => { Q = e.target.value; paintList() };
+    count().then(() => { paintList(); if (!W.T || !W.T.ready) el.querySelector('#waW').innerHTML = '<p class="wa-warn">WhatsApp hattı henüz bağlanmadı. Bağlanınca müşteri mesajları burada görünecek.</p>' });
+    if (W.cur) openChat(W.cur); else el.querySelector('#waR').innerHTML = '<div class="wa-emp"><div>' + WAI.replace('width="18" height="18"', 'width="46" height="46" style="color:#25d366"') + '<b>Bir sohbet seç</b>Soldaki listeden müşteriyi seç.</div></div>';
+    clearInterval(timer); timer = setInterval(() => { if (!document.body.contains(el.querySelector('#wa'))) { clearInterval(timer); return } if (W.cur && !document.hidden) openChat(W.cur, true) }, 4000);
+  };
+  function paintList() {
+    const tl = host && host.querySelector('#waTL'); if (!tl || !W.T) return;
+    const q = Q.toLocaleLowerCase('tr'); const L = W.T.threads.filter(t => !q || (t.name + ' ' + t.no + ' ' + t.car + ' ' + t.staff).toLocaleLowerCase('tr').includes(q));
+    tl.innerHTML = L.length ? L.map(t => '<div class="wa-th' + (t.lid === W.cur ? ' on' : '') + '" data-wal="' + esc(t.lid) + '"><div class="wa-av">' + esc((t.name || '?').trim().charAt(0).toLocaleUpperCase('tr')) + (t.fl ? '<i class="fl"></i>' : '') + '</div><div class="m"><b>' + esc(t.name) + ' <span style="color:#8a97ab;font-weight:600;font-size:12px">#' + esc(t.no) + '</span></b><small>' + esc(t.last) + '</small>' + (ADMIN ? '<small style="color:#1f5eff">' + esc(t.staff || 'Atanmadı') + '</small>' : '') + '</div><div class="r">' + rel(t.t) + (t.un ? '<br><span class="bd">' + t.un + '</span>' : '') + '</div></div>').join('') : '<div class="wa-emp"><div><b>Henüz sohbet yok</b>Müşteriler şirket WhatsApp\'ına yazınca burada görünür.</div></div>';
+    tl.querySelectorAll('[data-wal]').forEach(x => x.onclick = () => { W.cur = x.dataset.wal; host.querySelector('#wa').classList.add('sel'); paintList(); openChat(W.cur) });
+  }
+  let lastSig = '';
+  async function openChat(lid, poll) {
+    const R = host && host.querySelector('#waR'); if (!R) return;
+    let d; try { d = await j('/api/wa/msgs?lid=' + encodeURIComponent(lid)) } catch (e) { if (!poll) R.innerHTML = '<div class="wa-emp">' + esc(e.message) + '</div>'; return }
+    const sig = lid + d.msgs.length + (d.msgs.length ? d.msgs[d.msgs.length - 1].st + d.msgs[d.msgs.length - 1].media : '') + d.open;
+    if (poll && sig === lastSig) return; lastSig = sig;
+    const ms = R.querySelector('#waMS'); const atBottom = !ms || ms.scrollHeight - ms.scrollTop - ms.clientHeight < 80; const draft = R.querySelector('#waTx') ? R.querySelector('#waTx').value : '';
+    let day = ''; const bub = m => {
+      let h = ''; const dl = dlab(m.t); if (dl !== day) { day = dl; h += '<div class="wa-day">' + dl + '</div>' }
+      const cls = m.kind === 'blocked' ? 'wbl' : m.dir === 'out' ? 'wo' : 'wi';
+      let c = '';
+      if (m.media && /^image\//.test(m.mime)) c += '<img src="' + esc(m.media) + '" data-walb="' + esc(m.media) + '" alt="" loading="lazy">';
+      else if (m.media && /^video\//.test(m.mime)) c += '<video src="' + esc(m.media) + '" controls preload="metadata"></video>';
+      else if (m.media && /^audio\//.test(m.mime)) c += '<audio src="' + esc(m.media) + '" controls style="max-width:260px"></audio>';
+      else if (m.media) c += '<a href="' + esc(m.media) + '?dl=1">📄 Dosyayı indir</a><br>';
+      else if (['image', 'video', 'audio', 'document', 'sticker'].includes(m.kind)) c += '<i style="color:#667781">' + (/alınamadı/.test(m.st) ? 'Medya alınamadı' : 'Medya indiriliyor…') + '</i><br>';
+      if (m.kind === 'location') { const g = /\(([-\d.]+),([-\d.]+)\)/.exec(m.text || ''); c += '📍 ' + (g ? '<a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + g[1] + ',' + g[2] + '">Konumu haritada aç</a> ' : '') + esc((m.text || '').replace(/\s*\([-\d.,]+\)$/, '')) }
+      else if (m.text) c += esc(m.text);
+      const tick = m.dir === 'out' ? (/okundu/.test(m.st) ? ' <span style="color:#53bdeb">✓✓</span>' : /iletildi/.test(m.st) ? ' ✓✓' : /iletilemedi|engellendi/.test(m.st) ? ' ⚠ ' + esc(m.st) : ' ✓') : '';
+      return h + '<div class="wa-b ' + cls + (m.flags.length && m.kind !== 'blocked' ? ' wfx' : '') + '">' + (ADMIN && m.dir === 'out' && m.staff ? '<span class="wwho">' + esc(m.staff) + '</span>' : '') + c + (m.flags.length ? '<span class="wfg">⚠ ' + esc(m.flags.map(f => f.l).join(', ')) + '</span>' : '') + '<span class="wtm">' + hm(m.t) + tick + '</span></div>';
+    };
+    const L = d.lead; const left = d.closesAt ? Math.max(0, d.closesAt - Date.now()) : 0;
+    R.innerHTML = '<div class="wa-hd"><button class="btn sec" id="waBk" style="display:none">‹</button><div class="wa-av">' + esc((L.name || '?').charAt(0).toLocaleUpperCase('tr')) + '</div><div><b>' + esc(L.name) + '</b><small>#' + esc(L.no) + ' · ' + esc(L.car || 'Araç bilgisi yok') + ' · ' + esc(L.phone) + (ADMIN ? ' · ' + esc(L.staff || 'Atanmadı') : '') + '</small></div><span class="sp"></span>' + (d.open ? '<span class="pill">Açık · ' + Math.floor(left / 36e5) + ' sa ' + Math.floor(left % 36e5 / 6e4) + ' dk</span>' : '<span class="pill off">24 saat kapalı</span>') + '<button class="btn sec" id="waLd">Talebi aç</button></div>' +
+      '<div class="wa-ms" id="waMS">' + (d.msgs.length ? d.msgs.map(bub).join('') : '<div class="wa-emp"><div><b>Henüz mesaj yok</b>' + (d.tpl ? 'Merhaba şablonuyla konuşmayı başlatabilirsin.' : '') + '</div></div>') + '</div>' +
+      (d.open ? '<div class="wa-in"><textarea id="waTx" rows="1" placeholder="Mesaj yaz (Enter gönderir, Shift+Enter alt satır)"></textarea><button id="waSd">Gönder</button></div>' : '<div class="wa-cl"><span>Müşteri son 24 saatte yazmadı. WhatsApp kuralı gereği ilk mesaj onaylı şablonla gider.</span><button id="waTp"' + (d.tpl && d.ready ? '' : ' disabled title="Şablon henüz onaylanmadı"') + '>Merhaba şablonu gönder</button></div>');
+    const M = R.querySelector('#waMS'); if (atBottom || !poll) M.scrollTop = M.scrollHeight;
+    if (matchMedia('(max-width:860px)').matches) { const b = R.querySelector('#waBk'); b.style.display = ''; b.onclick = () => { W.cur = ''; host.querySelector('#wa').classList.remove('sel'); paintList() } }
+    R.querySelector('#waLd').onclick = () => { if (window.openLead) window.openLead(L.id) };
+    const tx = R.querySelector('#waTx'), sd = R.querySelector('#waSd'), tp = R.querySelector('#waTp');
+    if (tx) {
+      tx.value = draft || (W.draft && !poll ? W.draft : ''); W.draft = ''; const fit = () => { tx.style.height = 'auto'; tx.style.height = Math.min(140, tx.scrollHeight) + 'px' }; fit(); tx.oninput = fit; if (!poll) tx.focus();
+      const go = async () => { const t = tx.value.trim(); if (!t) return; sd.disabled = true; try { await j('/api/wa/send', { method: 'POST', body: JSON.stringify({ lid: L.id, text: t }) }); tx.value = ''; lastSig = ''; openChat(L.id) } catch (e) { toast(e.message); if (e.d && e.d.needTpl) { lastSig = ''; openChat(L.id) } } finally { sd.disabled = false } };
+      sd.onclick = go; tx.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } };
+    }
+    if (tp) tp.onclick = async () => { tp.disabled = true; try { await j('/api/wa/tpl', { method: 'POST', body: JSON.stringify({ lid: L.id }) }); toast('Merhaba mesajı gönderildi'); lastSig = ''; openChat(L.id) } catch (e) { toast(e.message); tp.disabled = false } };
+    if (!poll) count();
+  }
+
+  /* talep detayında WhatsApp fotoğrafları */
+  async function fillPh(box) {
+    box.dataset.done = 1; const lid = box.dataset.waph;
+    let d; try { d = await j('/api/wa/photos?lid=' + encodeURIComponent(lid)) } catch (e) { return }
+    const P = d.items;
+    box.innerHTML = '<h3>' + WAI.replace('fill="currentColor"', 'fill="#25d366"') + ' WhatsApp fotoğrafları <span style="color:#8a97ab;font-weight:600;font-size:13px">' + (P.length ? P.length + ' dosya' : '') + '</span></h3>' +
+      (P.length ? '<div class="g">' + P.map(x => /^image\//.test(x.mime) ? '<img src="' + esc(x.url) + '" data-walb="' + esc(x.url) + '" alt="" loading="lazy">' : '<a class="vd" href="' + esc(x.url) + '?dl=1">' + (/^video/.test(x.mime) ? '🎥 Video' : '📄 Belge') + '</a>').join('') + '</div>' : '<p class="mut" style="margin:0">Müşteri henüz WhatsApp\'tan fotoğraf göndermedi.</p>') +
+      '<div class="row2"><button class="wb" data-wago="' + esc(lid) + '">' + WAI + (d.n ? 'Sohbeti aç (' + d.n + ' mesaj)' : 'WhatsApp\'tan yaz') + '</button>' + (P.length ? '<button class="wb" data-wadl="' + esc(lid) + '">⬇ Tümünü indir</button>' : '') + '</div>';
+    const g = box.querySelector('[data-wago]'); g.onclick = () => { W.cur = lid; try { window.closeLayer && window.closeLayer() } catch (e) {} window.go && window.go('wa:' + lid) };
+    const a = box.querySelector('[data-wadl]'); if (a) a.onclick = () => P.forEach((x, i) => setTimeout(() => { const l = document.createElement('a'); l.href = x.url + '?dl=1'; l.download = ''; document.body.appendChild(l); l.click(); l.remove() }, i * 350));
+  }
+  new MutationObserver(() => document.querySelectorAll('[data-waph]:not([data-done])').forEach(fillPh)).observe(document.documentElement, { childList: true, subtree: true });
+
+  /* yönetici: şüpheli WhatsApp mesajları */
+  W.alerts = async function (el) {
+    el.innerHTML = '<p class="mut">Yükleniyor…</p>';
+    let d; try { d = await j('/api/wa/alerts') } catch (e) { el.innerHTML = '<p class="mut">' + esc(e.message) + '</p>'; return }
+    el.innerHTML = d.alerts.length ? d.alerts.map(a => '<div class="card pad" style="margin-bottom:10px;border-left:4px solid ' + (a.seen ? '#cbd5e1' : '#ef4444') + '"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>' + esc(a.staff) + '</b><span class="mut">→ ' + esc(a.name || '') + ' #' + esc(a.no || '') + '</span><span class="mut">' + new Date(a.t).toLocaleString('tr-TR') + '</span><span style="margin-left:auto;font-weight:800;color:#b91c1c">' + esc(a.flags.map(f => f.l).join(', ')) + (a.kind === 'blocked' ? ' · gönderilmedi' : '') + '</span></div><p style="margin:8px 0;white-space:pre-wrap">' + esc(a.text) + '</p><div style="display:flex;gap:8px"><button class="btn sec" data-wao="' + esc(a.lid) + '">Sohbeti aç</button>' + (a.seen ? '' : '<button class="btn sec" data-was="' + esc(a.id) + '">İncelendi</button>') + '</div></div>').join('') : '<p class="mut">Şüpheli WhatsApp mesajı yok.</p>';
+    el.querySelectorAll('[data-wao]').forEach(b => b.onclick = () => { W.cur = b.dataset.wao; window.go && window.go('wa:' + b.dataset.wao) });
+    el.querySelectorAll('[data-was]').forEach(b => b.onclick = async () => { await j('/api/wa/alerts/' + b.dataset.was + '/seen', { method: 'POST', body: '{}' }).catch(() => {}); count(); W.alerts(el) });
+  };
+})();

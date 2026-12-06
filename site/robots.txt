@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /yonetim/
+Disallow: /calisan/
+Disallow: /degerleme/
+Disallow: /giris/
+Disallow: /api/
+
+Sitemap: https://aracimkaca.com/sitemap.xml
