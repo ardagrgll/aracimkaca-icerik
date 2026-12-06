@@ -161,6 +161,9 @@
   function alertOn(I) { try { if (window.Notification && Notification.permission === 'granted' && document.hidden) { P.ntf = new Notification('📞 Gelen arama', { body: (I.name || 'Bilinmeyen numara') + (I.car ? ' · ' + I.car : '') + '\nAçmak için tıkla', requireInteraction: true, tag: 'hfcall' }); P.ntf.onclick = () => { window.focus(); P.ntf.close() } } } catch (e) {} clearInterval(P.ttl); P.t0t = P.t0t || document.title; let k = 0; P.ttl = setInterval(() => { document.title = (k++ % 2) ? '📞 GELEN ARAMA' : P.t0t }, 900) }
   function alertOff() { clearInterval(P.ttl); if (P.t0t) { document.title = P.t0t; P.t0t = '' } try { P.ntf && P.ntf.close() } catch (e) {} P.ntf = null }
   setInterval(hb, 30000);
+  // kullanılan cihaz/sekme öne gelince dahiliyi yeniden kaydet: arkada açık kalmış eski bir sekme aramaları çalmasın
+  const reReg = () => { if (document.visibilityState === 'visible' && P.ua && P.st === 'ok' && !P.sess) try { P.ua.register() } catch (e) {} };
+  document.addEventListener('visibilitychange', reReg); window.addEventListener('focus', reReg);
   async function onSession(sess, orig) {
     if (P.sess && P.sess !== sess) { try { sess.terminate({ status_code: 486, reason_phrase: 'Busy Here' }) } catch (e) {} return }
     P.sess = sess; P.muted = false; P.cardD = null;
@@ -272,7 +275,9 @@
     ensure() { if (P.st === 'ok') return Promise.resolve(true); if (P.ua && P.st !== 'wait') { try { P.ua.stop() } catch (e) {} P.ua = null } start(true); return new Promise(res => { let n = 0; const iv = setInterval(() => { if (P.st === 'ok' || ++n > 24) { clearInterval(iv); res(P.st === 'ok') } }, 250) }) },
     status: () => P.st + (P.err ? ' (' + P.err + ')' : ''),
     busy: () => !!P.sess,
-    expect(info) { P.pend = { t: Date.now(), info: info || {} }; if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia({ audio: true }).then(s => s.getTracks().forEach(t => t.stop())).catch(() => toast('Mikrofon izni gerekli')) },
+    expect(info) { P.pend = { t: Date.now(), info: info || {} }; if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia({ audio: true }).then(s => s.getTracks().forEach(t => t.stop())).catch(() => toast('Mikrofon izni gerekli'));
+      // aynı dahili başka cihazda/sekmede de açıksa santral aramayı oraya gönderebiliyor: aramadan hemen önce bu cihazı yeniden kaydet, arama buraya gelsin
+      return new Promise(res => { const ua = P.ua; if (!ua) return res(false); let done = false; const fin = ok => { if (done) return; done = true; try { ua.off && ua.off('registered', h) } catch (e) {} res(ok) }, h = () => fin(true); try { ua.on('registered', h); ua.register() } catch (e) { fin(false) } setTimeout(() => fin(false), 3000) }) },
     openLead: null,
     state: () => ({ st: P.st, err: P.err, dahili: P.cfg && P.cfg.dahili }),
     _t: { onSession: (a, b) => onSession(a, b), P },
