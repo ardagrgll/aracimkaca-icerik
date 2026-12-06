@@ -1375,7 +1375,7 @@ $st.addEventListener('click',e=>{
  if(t.hasAttribute('data-next')){
   const k=STEPS[S.step];
   if(k==='contact'){const n=$('nm').value.trim(),p=$('ph').value;let ok=true;$('en').textContent='';$('ep').textContent='';
-   if(n.split(/\s+/).length<2){shake('fn','en','Adınızı ve soyadınızı yazın.');ok=false}
+   {const ne=nameCheck(n);if(ne){shake('fn','en',ne);ok=false}}
    if(!/^05\d{9}$/.test(p.replace(/\D/g,''))){shake('fp','ep','05 ile başlayan 11 haneli numara girin.');ok=false}
    if(!ok)return;S.name=n;S.phone=p}
   if(k==='tramer'&&S.tram==='yes'&&!S.tramer){$('tri').focus();return}
@@ -1389,6 +1389,16 @@ $st.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT
 function OFF(){const d=new Date(Date.now()+(180+new Date().getTimezoneOffset())*6e4),w=d.getDay();return w===0||(w===6&&d.getHours()>=18)}
 const OFFN=()=>OFF()?' Pazar günleri çalışmadığımız için sizi Pazartesi sabah arayacağız.':'';
 
+/* ad soyad kontrolü: sahte/şaka isimleri engeller (sunucuda da aynı kontrol var) */
+function nameCheck(n){n=String(n||'').replace(/\s+/g,' ').trim();const lo=n.toLocaleLowerCase('tr');
+ if(n.length<5||n.length>50)return'Adınızı ve soyadınızı tam yazın.';
+ if(/[^a-zA-ZçğıöşüÇĞİÖŞÜâîûÂÎÛ .'-]/.test(n))return'Ad soyadda rakam ya da işaret olmamalı.';
+ const w=lo.split(' ').filter(Boolean);if(w.length<2)return'Adınızı ve soyadınızı yazın.';
+ if(w.some(x=>x.replace(/[.'-]/g,'').length<2))return'Adınızı ve soyadınızı tam yazın.';
+ if(w.some(x=>/(.)\1\1/.test(x)||!/[aeıioöuüâîû]/.test(x)))return'Lütfen gerçek adınızı ve soyadınızı yazın.';
+ const B=/(^| )(isim|ismim|soyisim|soyad|soyadı|ad|adım|yok|yokki|vermi?ce[mk]|vermiyorum|vermem|vermek|istemiyorum|bilmiyorum|bilmem|gerek|gerekyok|lazım|değil|degil|deneme|test|asd|asdf|qwe|qwerty|abc|xxx|anonim|kimse|falan|filan|merak|hayır|hayir|neden|niye|sana|size|sen|ben|amk|aq|sik|siktir|piç|pic|orospu|göt|got|yarrak|salak|aptal|mal|yavşak|ibne|bok|kişi|kisi|müşteri|musteri|vatandaş|vatandas|abi|abla|kardeş|kardes|bey|hanım|hanim)( |$)/;
+ if(B.test(lo))return'Lütfen gerçek adınızı ve soyadınızı yazın. Fiyatınızı bu isimle hazırlıyoruz.';
+ return''}
 async function runOffer(){
  const li=[...$('ai').children],ring=$('ring'),pc=$('pc');
  const prog=p=>{ring.style.strokeDashoffset=(326.7*(1-p)).toFixed(1);pc.textContent=Math.round(p*100)+'%'};
