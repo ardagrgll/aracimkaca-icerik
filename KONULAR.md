@@ -39,3 +39,4 @@ ticari-arac-nereye-satilir
 tramer-kaydi-arac-fiyati
 tramerli-arac-nasil-satilir
 hibrit-arac-ikinci-el-degeri
+egea-mi-clio-mu-ikinci-el
