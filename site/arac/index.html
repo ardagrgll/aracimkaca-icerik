@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Araç · aracımkaça?</title><meta name="robots" content="noindex,nofollow">
+<style>body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f7fa;color:#0e1b2c}
+header{background:#fff;border-bottom:1px solid #e5e9f0;padding:14px 18px}header a{font-weight:800;font-size:21px;color:#0e1b2c;text-decoration:none}header a span{color:#1f5eff}
+main{max-width:900px;margin:18px auto;padding:0 14px}.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px -22px rgba(15,23,42,.35);margin-bottom:14px}
+.hero{position:relative;border-radius:16px;overflow:hidden;background:#e2e8f0;aspect-ratio:4/3;max-height:520px;width:100%}.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.nav{position:absolute;top:50%;transform:translateY(-50%);border:0;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer}.nav.l{left:10px}.nav.r{right:10px}.cnt{position:absolute;right:10px;bottom:10px;background:rgba(14,27,44,.75);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px}
+.th{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px}.th img{width:84px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;opacity:.6;flex:none}.th img.on{opacity:1;outline:3px solid #1f5eff}
+h1{font-size:clamp(22px,4vw,30px);margin:4px 0}.price{font-size:28px;font-weight:800;color:#1f5eff;margin:6px 0}.sub{color:#64748b}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}.specs div{background:#f5f7fa;border-radius:12px;padding:10px 12px}.specs small{display:block;color:#64748b;font-size:12px}.specs b{font-size:15px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px;margin-top:12px}.cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.cta a{flex:1;min-width:160px;text-align:center;border-radius:14px;padding:14px;font-weight:800;text-decoration:none}.cta .t{background:#1f5eff;color:#fff}.cta .w{background:#16a34a;color:#fff}
+.err{text-align:center;padding:60px 20px;color:#64748b}</style></head>
+<body><header><a href="/">aracım<span>kaça?</span></a></header><main id="m"><div class="card err">Yükleniyor…</div></main>
+<script>
+(async function(){const k=new URLSearchParams(location.search).get('k')||'',M=document.getElementById('m');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const tl=n=>Math.round(+n||0).toLocaleString('tr-TR')+' TL';
+let d;try{const r=await fetch('/api/pub/arac/'+encodeURIComponent(k));d=await r.json();if(!r.ok)throw new Error(d.error||'Bulunamadı')}catch(e){M.innerHTML='<div class="card err">'+esc(e.message||'Bu ilan artık yayında değil')+'</div>';return}
+document.title=d.car+' · aracımkaça?';const im=i=>'/api/pub/arac/'+encodeURIComponent(k)+'/img/'+i;let cur=0;
+const PN=['Ön tampon','Kaput','Tavan','Bagaj','Arka tampon','Sol ön çamurluk','Sol ön kapı','Sol arka kapı','Sol arka çamurluk','Sağ ön çamurluk','Sağ ön kapı','Sağ arka kapı','Sağ arka çamurluk'],PS=['Orijinal','Lokal boyalı','Boyalı','Değişen'];
+const dmg=d.damage||((d.parts||[]).map((v,i)=>v?PN[i]+' '+PS[v].toLowerCase():'').filter(Boolean).join(', '))||'Boyasız, değişensiz';
+const tel=String(d.phone||'').replace(/[^\d+]/g,''),wa='90'+tel.replace(/^0/,'');
+M.innerHTML=(d.n?'<div class="card" style="padding:12px"><div class="hero"><img id="hi" src="'+im(0)+'" alt="'+esc(d.car)+'">'+(d.n>1?'<button class="nav l" id="pv" aria-label="Önceki">‹</button><button class="nav r" id="nx" aria-label="Sonraki">›</button>':'')+'<span class="cnt" id="cn">1 / '+d.n+'</span></div>'+(d.n>1?'<div class="th">'+Array.from({length:d.n},(_,i)=>'<img src="'+im(i)+'" data-i="'+i+'" class="'+(i?'':'on')+'" alt="" loading="lazy">').join('')+'</div>':'')+'</div>':'')+
+'<div class="card"><h1>'+esc(d.car)+'</h1><div class="sub">'+esc([d.version,d.city].filter(Boolean).join(' · '))+'</div>'+(d.price?'<div class="price">'+tl(d.price)+'</div>':'')+
+'<div class="specs">'+[['Model yılı',d.year],['Kilometre',d.km?(+d.km).toLocaleString('tr-TR')+' km':''],['Yakıt',d.fuel],['Vites',d.gear],['Renk',d.color],['Tramer',d.tramer?tl(d.tramer):'Kaydı yok'],['Kaporta',dmg]].filter(x=>x[1]).map(x=>'<div><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('')+'</div>'+
+(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+'<div class="cta"><a class="t" href="tel:'+esc(tel)+'">📞 Ara · '+esc(d.phone)+'</a><a class="w" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(d.car+' hakkında bilgi almak istiyorum: '+location.href)+'" target="_blank" rel="noopener">WhatsApp</a></div></div>';
+const set=i=>{cur=(i+d.n)%d.n;document.getElementById('hi').src=im(cur);document.getElementById('cn').textContent=(cur+1)+' / '+d.n;document.querySelectorAll('.th img').forEach(x=>x.classList.toggle('on',+x.dataset.i===cur))};
+if(d.n>1){document.getElementById('pv').onclick=()=>set(cur-1);document.getElementById('nx').onclick=()=>set(cur+1);document.querySelectorAll('.th img').forEach(x=>x.onclick=()=>set(+x.dataset.i))}})();
+</script></body></html>
