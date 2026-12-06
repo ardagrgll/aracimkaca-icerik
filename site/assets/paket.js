@@ -17,7 +17,7 @@
   const CATS = [['dis', 'Dış'], ['ic', 'İç'], ['detay', 'Detay']], CATN = { dis: 'Dış', ic: 'İç', detay: 'Detay' };
   const blobOf = async u => { const r = await fetch(u, { credentials: 'same-origin' }); if (!r.ok) throw new Error('Fotoğraf alınamadı'); return r.blob() };
   const loadScript = src => new Promise((ok, no) => { if ([...document.scripts].some(s => s.src.includes(src))) { const t = setInterval(() => { if (src.includes('jspdf') ? window.jspdf : window.HFplaka) { clearInterval(t); ok() } }, 50); setTimeout(() => { clearInterval(t); ok() }, 8000); return } const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src + ' yüklenemedi')); document.head.appendChild(s) });
-  const needPlaka = () => window.HFplaka ? Promise.resolve() : loadScript('/assets/plaka.js?v=3');
+  const needPlaka = () => window.HFplaka ? Promise.resolve() : loadScript('/assets/plaka.js?v=4');
 
   /* personel: paket gönder (dış → iç → detay; plakalar yapay zekayla kapatılır, göndermeden önce önizleme onayı) */
   async function sendPack(l) {
@@ -157,7 +157,20 @@
       if (AL.dataset.step === 'link') { const t = text(); AL.innerHTML = alT; AL.dataset.step = ''; if (mobile) navigator.share({ text: t }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); return }
       if (ready) {
         const r = ready;
-        if (mobile) { const files = canFiles(r.all) ? r.all : r.ims; navigator.share({ files, text: text() }).then(() => { patch(x.id, { st: 'paylasildi' }).catch(() => {}); linkStep(); if (files !== r.all) toast('PDF’i “📄 PDF” ile ayrıca gönder') }).catch(er => { if (er && er.name !== 'AbortError') toast('Paylaşılamadı: ' + er.message) }); return }
+        if (mobile) {
+          // Android/iPhone tek seferde en fazla 10 dosya paylaştırır: 10'arlı parçalar, sonra link
+          if (!r.q) { r.q = []; const all = canFiles(r.all) ? r.all : r.ims; for (let i = 0; i < all.length; i += r.max || 10) r.q.push(all.slice(i, i + (r.max || 10))) }
+          const part = r.q[0], last = r.q.length === 1;
+          navigator.share(Object.assign({ files: part }, last ? { text: text() } : {})).then(() => {
+            r.q.shift(); if (r.q.length) { AL.innerHTML = '📤 Devam: kalan ' + r.q.reduce((a, b) => a + b.length, 0) + ' dosya <small>dokun, aynı kişiyi seç</small>'; return }
+            ready = null; prep = null; patch(x.id, { st: 'paylasildi' }).catch(() => {}); linkStep();
+          }).catch(er => {
+            if (er && er.name === 'AbortError') return;
+            if (part.length > 1) { const n = Math.ceil(part.length / 2); r.q.splice(0, 1, part.slice(0, n), part.slice(n)); AL.innerHTML = '📤 Tekrar dokun <small>dosyaları daha küçük parçalarla gönderiyorum</small>'; return }
+            toast('Paylaşılamadı: ' + er.message);
+          });
+          return;
+        }
         r.ims.forEach((f, i) => setTimeout(() => download(f, f.name), i * 350)); setTimeout(() => download(r.pdf, r.pdf.name), r.ims.length * 350 + 200);
         window.open('https://wa.me/?text=' + encodeURIComponent(text()), '_blank'); patch(x.id, { st: 'paylasildi' }).catch(() => {}); toast('Fotoğraflar ve PDF indirildi. WhatsApp’ta kişiyi seçip dosyaları sürükle, link mesajı açıldı.'); return;
       }

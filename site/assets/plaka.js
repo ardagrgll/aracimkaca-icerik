@@ -59,7 +59,7 @@
     return nms(R, .35).filter(b => b.sc >= .62 ? plateLike(cv, b, false) : b.sc >= .42 && plateLike(cv, b, true));
   }
   /* fotoğraf türü: dış / iç / detay (MobileNet + kurallar) */
-  const EXT = [407, 408, 436, 468, 511, 555, 561, 569, 573, 575, 586, 609, 627, 654, 656, 661, 675, 717, 734, 751, 757, 803, 817, 864, 867], INT = [464, 481, 482, 485, 613, 632, 664, 685, 754, 782, 785, 844, 851], DET = [475, 479, 535, 581, 753];
+  const EXT = [407, 408, 436, 468, 511, 555, 561, 569, 573, 575, 586, 609, 627, 654, 656, 661, 675, 717, 734, 751, 757, 803, 817, 864, 867], INT = [464, 481, 482, 485, 613, 632, 657, 664, 685, 744, 754, 782, 785, 812, 844, 851, 895, 908], DET = [475, 479, 535, 581, 753];
   async function classify(cv, plates) {
     try {
       const s = await csession(), N = 224, c = mk(N, N), g = c.getContext('2d', { willReadFrequently: true }), k = Math.max(N / cv.width, N / cv.height);
