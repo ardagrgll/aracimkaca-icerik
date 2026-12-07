@@ -42,3 +42,4 @@ hibrit-arac-ikinci-el-degeri
 egea-mi-clio-mu-ikinci-el
 corolla-mi-civic-mi-ikinci-el
 megane-mi-focus-mu-ikinci-el
+vekaletle-arac-satisi-nasil-yapilir
