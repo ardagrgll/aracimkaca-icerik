@@ -1379,7 +1379,7 @@ $st.addEventListener('click',e=>{
    if(!/^05\d{9}$/.test(p.replace(/\D/g,''))){shake('fp','ep','05 ile başlayan 11 haneli numara girin.');ok=false}
    if(!ok)return;S.name=n;S.phone=p;
    if(window.HFSMS&&API.base&&S.otpPh!==p.replace(/\D/g,'').slice(-10)){otpAsk();return}}
-  if(k==='km'&&S.km>MAXKM){kmSorry();return}
+  if(k==='km'&&S.km>MAXKM&&S.kmOk!==S.km){kmAsk();return}
   if(k==='tramer'&&S.tram==='yes'&&!S.tramer){$('tri').focus();return}
   next();return}
  if(t.id==='send'){if(!$('kvkk').checked){shake('kv','ek','Devam etmek için onay gerekli.');return}next()}
@@ -1422,10 +1422,10 @@ function otpAsk(){
  sendCode();setTimeout(()=>ins[0].focus(),80);
 }
 
-const MAXKM=250000; /* bu kilometrenin üstündeki araçları almıyoruz */
-function kmSorry(){try{window.hfS&&hfS('ust',carName())}catch(e){}try{localStorage.removeItem('hf-prog')}catch(e){}S.lead={over:1};
- $st.innerHTML='<div class="scr s-res"><div class="res"><div class="ustabox"><div class="bub"><span class="say">Bu sefer olmadı, kusura bakmayın.</span></div>'+USTA('mag')+'</div><h2 style="margin:14px 0 6px;font-size:24px">Üzgünüz</h2><p class="qs" style="margin:0 auto 6px;max-width:420px;line-height:1.5">'+esc(kmf(S.km))+' ile '+esc(carName())+' için şu an değerleme yapamıyoruz. Yalnızca '+MAXKM.toLocaleString('tr-TR')+' km ve altındaki araçları alıyoruz.</p><p class="qs" style="margin:0 auto 16px;max-width:420px;color:#7a8699;font-size:14px">İlginiz için teşekkür ederiz.</p></div><div class="foot"><button class="btn sec" type="button" id="again">Başka araç değerle</button></div></div>';
- $('again').addEventListener('click',()=>{S.lead=null;resetCar();go(0)})}
+const MAXKM=250000; /* bu kilometrenin üstü sorulur, talep panelde ayrı bölüme düşer */
+function kmAsk(){try{window.hfS&&hfS('ustkm',carName())}catch(e){}
+ $st.innerHTML='<div class="scr s-res"><div class="res"><div class="ustabox happy"><div class="bub"><span class="say">Kilometre yüksek ama bakımlı bir araçsa yine konuşabiliriz!</span></div>'+USTA('wave')+'</div><h2 style="margin:14px 0 6px;font-size:23px">Aracınız '+esc(kmf(S.km))+'</h2><p class="qs" style="margin:0 auto 8px;max-width:430px;line-height:1.5">250.000 km üzerindeki araçları uzmanlarımız tek tek değerlendiriyor. Aracınız bakımlı ve temizse yine de iyi bir teklif alabilirsiniz.</p><p class="qs" style="margin:0 auto 16px;max-width:430px;font-weight:700;color:#0e1b2c">Devam etmek ister misiniz?</p></div><div class="foot"><button class="btn" type="button" id="kmgo">Evet, devam et</button><button class="btn sec" type="button" id="kmno" style="margin-top:10px">Kilometreyi düzelt</button></div></div>';
+ $('kmgo').addEventListener('click',()=>{S.kmOk=S.km;next()});$('kmno').addEventListener('click',()=>{S.kmOk=null;render(0)})}
 async function runOffer(){
  const li=[...$('ai').children],ring=$('ring'),pc=$('pc');
  const prog=p=>{ring.style.strokeDashoffset=(326.7*(1-p)).toFixed(1);pc.textContent=Math.round(p*100)+'%'};
@@ -1433,7 +1433,7 @@ async function runOffer(){
   const req=api('offer',{otp:S.otp||'',phone:S.phone,versionId:S.ver,year:S.year,km:S.km,tramer:S.tramer,parts:S.parts,brand:S.brand,model:S.model,verName:S.verName});
   for(let i=0;i<li.length;i++){li[i].className='run';const t0=performance.now(),d=reduce?50:900;await new Promise(r=>{const f=t=>{const k=Math.min(1,(t-t0)/d);prog((i+k)/li.length);k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});li[i].className='ok'}
   const o=await req;S.offerData=o;
-  if(S.km>MAXKM){kmSorry();return}
+
   try{window.hfS&&hfS('lead',carName())}catch(e){}
   S.lead=await api('createLead',{otp:S.otp||'',name:S.name,phone:S.phone,city:S.city,car:carName(),versionId:S.ver,km:S.km,tramer:S.tramer,damage:damage(),parts:S.parts,offer:o.offer,year:S.year,brand:S.brand,model:S.model,verName:S.verName,quoteId:o.quoteId,src:(()=>{try{return JSON.parse(localStorage.getItem('hf-src')||'null')}catch(e){return null}})(),color:S.color||'',plate:S.plate||'',note:S.note||'',via:CALL.used?'usta':'form'});
   if(!o.offer){if(STEPS[S.step]!=='result')return;$st.innerHTML='<div class="scr s-res">'+RECV((o.reason||'Uzmanımız aracınızı inceleyip sizi arayacak ve fiyatı iletecek.')+OFFN())+EXQ(0)+'<div id="apt"></div><div class="foot" id="rfoot"><button class="btn urgb" type="button" id="urgent">'+ZAP+'Acil randevu seç</button><div class="row2" style="margin-top:10px"><button class="btn sec" type="button" id="again">Yeni araç</button><button class="btn fin" type="button" id="finish">Bitir ✓</button></div></div></div>';bindRes();if(S.urgent)setTimeout(showApt,900);return}
