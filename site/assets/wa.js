@@ -123,7 +123,7 @@
       const ab = R.querySelector('#waAi'); if (ab) ab.onclick = () => { if (W.ai && W.ai.lid === L.id && W.ai.open && !W.ai.loading) { W.ai.open = false; paintAi(R, L) } else aiGen(R, L, false) };
       aiWire(R, L, tx, go);
     }
-    R.querySelectorAll('.waTp').forEach(tp => tp.onclick = async () => { tp.disabled = true; try { await j('/api/wa/tpl', { method: 'POST', body: JSON.stringify({ lid: L.id, name: tp.dataset.tpl }) }); toast('Şablon mesajı gönderildi'); lastSig = ''; openChat(L.id) } catch (e) { toast(e.message); tp.disabled = false } });
+    R.querySelectorAll('.waTp').forEach(tp => tp.onclick = async () => { let unvan = ''; tp.disabled = true; try { await j('/api/wa/tpl', { method: 'POST', body: JSON.stringify({ lid: L.id, name: tp.dataset.tpl, unvan }) }); toast('Şablon mesajı gönderildi'); lastSig = ''; openChat(L.id) } catch (e) { toast(e.message); tp.disabled = false } });
     if (!poll) count();
   }
 
@@ -142,6 +142,18 @@
 
   /* yönetici: şüpheli WhatsApp mesajları */
 
+
+  /* isimden cinsiyet anlaşılmıyorsa (Deniz, Umut...) şablondan önce Bey / Hanım sor */
+  function askUnvan(name) {
+    return new Promise(res => {
+      const f = String(name || '').trim().split(/\s+/)[0] || ''; const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(8,14,26,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+      o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:360px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)"><b style="font-size:17px">Nasıl hitap edelim?</b><p style="margin:8px 0 14px;color:#56657d;font-size:14px">"' + esc(name) + '" isminden cinsiyet anlaşılamadı.</p><div style="display:flex;gap:8px;margin-bottom:8px"><button data-u="Bey" style="flex:1;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;background:#1f5eff;color:#fff;cursor:pointer">' + esc(f) + ' Bey</button><button data-u="Hanım" style="flex:1;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;background:#db2777;color:#fff;cursor:pointer">' + esc(f) + ' Hanım</button></div><button data-u="" style="width:100%;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:700;background:#eef2f7;color:#334155;cursor:pointer">Ad soyad yaz (hitapsız)</button><button data-x style="margin-top:6px;border:0;background:none;color:#8a96aa;font:inherit;cursor:pointer;padding:6px">Vazgeç</button></div>';
+      const done = v => { o.remove(); res(v) };
+      o.querySelectorAll('[data-u]').forEach(b => b.onclick = () => done(b.dataset.u)); o.querySelector('[data-x]').onclick = () => done(null); o.onclick = e => { if (e.target === o) done(null) };
+      document.body.appendChild(o);
+    });
+  }
   /* ===== yapay zekâ pazarlık asistanı ===== */
   function aiBox(lid) {
     const A = W.ai; if (!A || A.lid !== lid || !A.open) return '<div id="waAiB"></div>';
