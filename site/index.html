@@ -906,7 +906,7 @@ td select{min-height:38px;padding:6px 8px;font-size:14px}
 </style>
 <script>(function(){try{var q=new URLSearchParams(location.search),r=document.referrer,h='',ua=navigator.userAgent||'';try{h=r?new URL(r).hostname.replace(/^www[.]/,''):''}catch(e){}if(h&&/(aracimkaca|hemenfiyatal)[.]com$/.test(h))return;var u=q.get('utm_source'),s='';if(u){var md=q.get('utm_medium')||'';s=/^(ig|instagram|fb|facebook|meta)$/i.test(u)&&/paid|cpc|reklam|ad/i.test(md)?(/^(fb|facebook)$/i.test(u)?'Facebook Reklam':'Instagram Reklam'):u+(md?' / '+md:'')}else if(q.get('fbclid')&&/Instagram/.test(ua)&&!h)s='Instagram';else if(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))s='Google Reklam';else if(/(^|[.])google[.]/.test(h))s='Google';else if(/instagram/.test(h)||/Instagram/.test(ua))s='Instagram';else if(/facebook|fb[.]com/.test(h)||/FBAN|FBAV/.test(ua))s='Facebook';else if(q.get('fbclid'))s='Instagram / Facebook';else if(/bing[.]/.test(h))s='Bing';else if(/yandex/.test(h))s='Yandex';else if(/youtube/.test(h))s='YouTube';else if(/tiktok/.test(h))s='TikTok';else if(/^t[.]co$|twitter|x[.]com/.test(h))s='X (Twitter)';else if(/sahibinden/.test(h))s='Sahibinden';else if(h)s=h;var p=null;try{p=JSON.parse(localStorage.getItem('hf-src')||'null')}catch(e){}if(!s&&p&&Date.now()-p.t<2592e6)return;localStorage.setItem('hf-src',JSON.stringify({s:s||'Direkt',h:h,c:q.get('utm_campaign')||'',l:location.pathname+(location.search.length<80?location.search:''),t:Date.now()}))}catch(e){}})()</script>
 <script src="/assets/t.js?v=2" defer></script>
-<script>window.HFTEL='0212 909 38 48';window.HFTELA=function(){var t=window.HFTEL,d=t.replace(/[^\d+]/g,'');document.querySelectorAll('[data-tel]').forEach(function(a){if(a.tagName==='A')a.href='tel:'+d});document.querySelectorAll('.telx').forEach(function(e){e.textContent=t})};fetch('/api/site/config').then(function(r){return r.json()}).then(function(j){if(j&&j.phone){window.HFTEL=j.phone;if(document.readyState!=='loading')HFTELA();else document.addEventListener('DOMContentLoaded',HFTELA)}}).catch(function(){});</script>
+<script>window.HFTEL='0212 909 38 48';window.HFTELA=function(){var t=window.HFTEL,d=t.replace(/[^\d+]/g,'');document.querySelectorAll('[data-tel]').forEach(function(a){if(a.tagName==='A')a.href='tel:'+d});document.querySelectorAll('.telx').forEach(function(e){e.textContent=t})};fetch('/api/site/config').then(function(r){return r.json()}).then(function(j){window.HFSMS=!!(j&&j.sms);if(j&&j.phone){window.HFTEL=j.phone;if(document.readyState!=='loading')HFTELA();else document.addEventListener('DOMContentLoaded',HFTELA)}}).catch(function(){});</script>
 </head>
 <body>
 <div id="site">
@@ -1142,7 +1142,7 @@ const mock={
  listLeads:async()=>ls.get('hfa-leads',SEED),
  updateLead:async({id,...rest})=>{const all=ls.get('hfa-leads',SEED);const l=all.find(x=>x.id===id);if(l)Object.assign(l,rest);ls.set('hfa-leads',all);return l}
 };
-const EP={colors:['GET','/colors'],why:['GET','/why/'],brands:['GET','/brands'],models:['GET','/models'],years:['GET','/years'],versions:['GET','/versions'],offer:['POST','/offer'],createLead:['POST','/leads'],listLeads:['GET','/leads'],updateLead:['PATCH','/leads/']};
+const EP={colors:['GET','/colors'],why:['GET','/why/'],brands:['GET','/brands'],models:['GET','/models'],years:['GET','/years'],versions:['GET','/versions'],offer:['POST','/offer'],createLead:['POST','/leads'],otpSend:['POST','/otp/send'],otpVerify:['POST','/otp/verify'],listLeads:['GET','/leads'],updateLead:['PATCH','/leads/']};
 async function api(name,p={}){
  if(!API.base){await wait(100);return mock[name](p)}
  const [m,path]=EP[name];const url=name==='why'?API.base+path+encodeURIComponent(p.q):API.base+path+(name==='updateLead'?encodeURIComponent(p.id):'')+(m==='GET'&&Object.keys(p).length?'?'+new URLSearchParams(p):'');
@@ -1377,7 +1377,8 @@ $st.addEventListener('click',e=>{
   if(k==='contact'){const n=$('nm').value.trim(),p=$('ph').value;let ok=true;$('en').textContent='';$('ep').textContent='';
    {const ne=nameCheck(n);if(ne){shake('fn','en',ne);ok=false}}
    if(!/^05\d{9}$/.test(p.replace(/\D/g,''))){shake('fp','ep','05 ile başlayan 11 haneli numara girin.');ok=false}
-   if(!ok)return;S.name=n;S.phone=p}
+   if(!ok)return;S.name=n;S.phone=p;
+   if(window.HFSMS&&API.base&&S.otpPh!==p.replace(/\D/g,'').slice(-10)){otpAsk();return}}
   if(k==='tramer'&&S.tram==='yes'&&!S.tramer){$('tri').focus();return}
   next();return}
  if(t.id==='send'){if(!$('kvkk').checked){shake('kv','ek','Devam etmek için onay gerekli.');return}next()}
@@ -1399,19 +1400,40 @@ function nameCheck(n){n=String(n||'').replace(/\s+/g,' ').trim();const lo=n.toLo
  const B=/(^| )(isim|ismim|soyisim|soyad|soyadı|ad|adım|yok|yokki|vermi?ce[mk]|vermiyorum|vermem|vermek|istemiyorum|bilmiyorum|bilmem|gerek|gerekyok|lazım|değil|degil|deneme|test|asd|asdf|qwe|qwerty|abc|xxx|anonim|kimse|falan|filan|merak|hayır|hayir|neden|niye|sana|size|sen|ben|amk|aq|sik|siktir|piç|pic|orospu|göt|got|yarrak|salak|aptal|mal|yavşak|ibne|bok|kişi|kisi|müşteri|musteri|vatandaş|vatandas|abi|abla|kardeş|kardes|bey|hanım|hanim)( |$)/;
  if(B.test(lo))return'Lütfen gerçek adınızı ve soyadınızı yazın. Fiyatınızı bu isimle hazırlıyoruz.';
  return''}
+/* ===== SMS ile telefon doğrulama ===== */
+function otpAsk(){
+ const ph=S.phone,d=ph.replace(/\D/g,'');let left=0,tm=null;
+ const o=document.createElement('div');o.id='otp';
+ o.innerHTML='<style>#otp{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,14,26,.62);backdrop-filter:blur(3px)}#otp .b{background:#fff;border-radius:22px;max-width:380px;width:100%;padding:24px 20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"Plus Jakarta Sans",system-ui,sans-serif}#otp h3{margin:8px 0 6px;font-size:21px;color:#0e1b2c}#otp p{margin:0 0 14px;color:#56657d;font-size:14.5px;line-height:1.45}#otp .cd{display:flex;gap:10px;justify-content:center;margin:4px 0 8px}#otp .cd input{width:56px;height:62px;border:2px solid #dbe3f0;border-radius:14px;text-align:center;font:800 26px "Plus Jakarta Sans",system-ui,sans-serif;color:#0e1b2c;outline:0}#otp .cd input:focus{border-color:#1f5eff;box-shadow:0 0 0 4px rgba(31,94,255,.12)}#otp .er{min-height:20px;color:#d92d20;font-size:13.5px;font-weight:600;margin-bottom:6px}#otp button{display:block;width:100%;border:0;border-radius:14px;font:800 16px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}#otp .go{background:#1f5eff;color:#fff;padding:15px}#otp .go:disabled{opacity:.55}#otp .ln{display:flex;justify-content:space-between;margin-top:12px}#otp .ln button{width:auto;background:none;color:#1f5eff;font-size:14px;font-weight:700;padding:6px 2px}#otp .ln button:disabled{color:#9aa6b8}</style>'+
+  '<div class="b" role="dialog" aria-label="Telefon doğrulama"><div style="font-size:40px">📱</div><h3>Numaranızı doğrulayın</h3><p><b>'+esc(ph)+'</b> numarasına 4 haneli bir kod gönderdik. Fiyatınızı bu kodla göreceksiniz.</p><div class="cd">'+[0,1,2,3].map(i=>'<input inputmode="numeric" autocomplete="'+(i?'off':'one-time-code')+'" maxlength="'+(i?1:4)+'" aria-label="Kod '+(i+1)+'. hane">').join('')+'</div><div class="er" id="oer"></div><button class="go" id="ogo" disabled>Doğrula</button><div class="ln"><button type="button" id="ore" disabled>Tekrar gönder</button><button type="button" id="och">Numarayı değiştir</button></div></div>';
+ document.body.appendChild(o);
+ const ins=[...o.querySelectorAll('.cd input')],go=o.querySelector('#ogo'),re=o.querySelector('#ore'),er=o.querySelector('#oer');
+ const val=()=>ins.map(i=>i.value).join('');
+ const tick=()=>{clearInterval(tm);re.disabled=true;tm=setInterval(()=>{left--;re.textContent=left>0?'Tekrar gönder ('+left+')':'Tekrar gönder';if(left<=0){clearInterval(tm);re.disabled=false}},1000)};
+ const sendCode=async()=>{er.textContent='';re.disabled=true;try{await api('otpSend',{phone:ph});left=60;tick();try{window.hfS&&hfS('otp','')}catch(e){}}catch(e){er.textContent=e.message;re.disabled=false}};
+ ins.forEach((inp,i)=>{
+  inp.addEventListener('input',()=>{const v=inp.value.replace(/\D/g,'');if(v.length>1){v.slice(0,4).split('').forEach((c,j)=>{if(ins[j])ins[j].value=c});ins[Math.min(3,v.length-1)].focus()}else{inp.value=v;if(v&&ins[i+1])ins[i+1].focus()}go.disabled=val().length<4;if(val().length===4)verify()});
+  inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&ins[i-1])ins[i-1].focus();if(e.key==='Enter'&&val().length===4)verify()});
+ });
+ let busy=false;
+ async function verify(){if(busy)return;busy=true;go.disabled=true;er.textContent='';try{const j=await api('otpVerify',{phone:ph,code:val()});S.otp=j.token;S.otpPh=d.slice(-10);clearInterval(tm);o.remove();next()}catch(e){er.textContent=e.message;ins.forEach(x=>x.value='');ins[0].focus()}finally{busy=false;go.disabled=val().length<4}}
+ go.onclick=verify;re.onclick=sendCode;o.querySelector('#och').onclick=()=>{clearInterval(tm);o.remove();setTimeout(()=>{const p=$('ph');if(p){p.focus();p.select()}},50)};
+ sendCode();setTimeout(()=>ins[0].focus(),80);
+}
+
 const MAXP=250000; /* bu tutarın üstündeki araçlar değerlenmez */
 async function runOffer(){
  const li=[...$('ai').children],ring=$('ring'),pc=$('pc');
  const prog=p=>{ring.style.strokeDashoffset=(326.7*(1-p)).toFixed(1);pc.textContent=Math.round(p*100)+'%'};
  try{
-  const req=api('offer',{phone:S.phone,versionId:S.ver,year:S.year,km:S.km,tramer:S.tramer,parts:S.parts,brand:S.brand,model:S.model,verName:S.verName});
+  const req=api('offer',{otp:S.otp||'',phone:S.phone,versionId:S.ver,year:S.year,km:S.km,tramer:S.tramer,parts:S.parts,brand:S.brand,model:S.model,verName:S.verName});
   for(let i=0;i<li.length;i++){li[i].className='run';const t0=performance.now(),d=reduce?50:900;await new Promise(r=>{const f=t=>{const k=Math.min(1,(t-t0)/d);prog((i+k)/li.length);k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});li[i].className='ok'}
   const o=await req;S.offerData=o;
   if(o.offer&&o.offer>MAXP){try{window.hfS&&hfS('ust',carName())}catch(e){}try{localStorage.removeItem('hf-prog')}catch(e){}S.lead={over:1};if(STEPS[S.step]!=='result')return;
    $st.innerHTML='<div class="scr s-res"><div class="res"><div class="ustabox"><div class="bub"><span class="say">Bu sefer olmadı, kusura bakmayın.</span></div>'+USTA('mag')+'</div><h2 style="margin:14px 0 6px;font-size:24px">Üzgünüz</h2><p class="qs" style="margin:0 auto 6px;max-width:420px;line-height:1.5">'+esc(carName())+' için şu an değerleme yapamıyoruz. Sitemiz yalnızca '+MAXP.toLocaleString('tr-TR')+' TL ve altındaki araçlar için hizmet veriyor.</p><p class="qs" style="margin:0 auto 16px;max-width:420px;color:#7a8699;font-size:14px">İlginiz için teşekkür ederiz.</p></div><div class="foot"><button class="btn sec" type="button" id="again">Başka araç değerle</button></div></div>';
    $('again').addEventListener('click',()=>{resetCar();go(0)});return}
   try{window.hfS&&hfS('lead',carName())}catch(e){}
-  S.lead=await api('createLead',{name:S.name,phone:S.phone,city:S.city,car:carName(),versionId:S.ver,km:S.km,tramer:S.tramer,damage:damage(),parts:S.parts,offer:o.offer,year:S.year,brand:S.brand,model:S.model,verName:S.verName,quoteId:o.quoteId,src:(()=>{try{return JSON.parse(localStorage.getItem('hf-src')||'null')}catch(e){return null}})(),color:S.color||'',plate:S.plate||'',note:S.note||'',via:CALL.used?'usta':'form'});
+  S.lead=await api('createLead',{otp:S.otp||'',name:S.name,phone:S.phone,city:S.city,car:carName(),versionId:S.ver,km:S.km,tramer:S.tramer,damage:damage(),parts:S.parts,offer:o.offer,year:S.year,brand:S.brand,model:S.model,verName:S.verName,quoteId:o.quoteId,src:(()=>{try{return JSON.parse(localStorage.getItem('hf-src')||'null')}catch(e){return null}})(),color:S.color||'',plate:S.plate||'',note:S.note||'',via:CALL.used?'usta':'form'});
   if(!o.offer){if(STEPS[S.step]!=='result')return;$st.innerHTML='<div class="scr s-res">'+RECV((o.reason||'Uzmanımız aracınızı inceleyip sizi arayacak ve fiyatı iletecek.')+OFFN())+EXQ(0)+'<div id="apt"></div><div class="foot" id="rfoot"><button class="btn urgb" type="button" id="urgent">'+ZAP+'Acil randevu seç</button><div class="row2" style="margin-top:10px"><button class="btn sec" type="button" id="again">Yeni araç</button><button class="btn fin" type="button" id="finish">Bitir ✓</button></div></div></div>';bindRes();if(S.urgent)setTimeout(showApt,900);return}
   if(STEPS[S.step]!=='result')return;
   const cols=['#1f5eff','#7fa2ff','#0e1b2c','#12b886','#ffd23f'];
