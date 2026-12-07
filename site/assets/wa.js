@@ -28,6 +28,15 @@
 .wa-b.wfx{outline:2px solid #ef4444}.wa-b.wbl{background:#fee2e2;align-self:flex-end}.wa-b .wfg{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#b91c1c}
 .wa-in{display:flex;gap:10px;padding:12px 14px;background:#f0f2f5;align-items:flex-end}.wa-in textarea{flex:1;resize:none;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-size:15px;max-height:140px;outline:0}
 .wa-in button{border:0;background:#25d366;color:#fff;font-weight:800;border-radius:12px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}.wa-in button:disabled{opacity:.5}.wa-in .tp{background:#1f5eff}
+.wa-in .ai{background:linear-gradient(135deg,#7c3aed,#1f5eff);padding:11px 13px}
+.wa-ai{max-height:52vh;overflow:auto;margin:0 14px 10px;background:#fff;border:1px solid #e3e8f2;border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.12);overflow:hidden}
+.wa-ai .ah{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#f4efff,#eef3ff);border-bottom:1px solid #e9e4fb}.wa-ai .ah b{font-size:14px;color:#4c1d95}.wa-ai .ah .sp{flex:1}
+.wa-ai .ah button{border:0;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:#4c1d95;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.wa-ai .an{padding:8px 12px;font-size:13px;color:#5b6475;background:#fbfaff;border-bottom:1px solid #f0edf9}
+.wa-ai .it{padding:10px 12px;border-bottom:1px solid #f1f3f7}.wa-ai .it:last-child{border-bottom:0}.wa-ai .tg{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;color:#6d28d9;background:#f3edff;border-radius:99px;padding:2px 8px;margin-bottom:5px}
+.wa-ai .tx{font-size:14.5px;line-height:1.45;color:#0f172a;white-space:pre-wrap}.wa-ai .bt{display:flex;gap:6px;margin-top:8px}.wa-ai .bt button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.wa-ai .bt .u{background:#eef2f7;color:#334155}.wa-ai .bt .s{background:#25d366;color:#fff}.wa-ai .ld{padding:16px 12px;font-size:14px;color:#6d28d9;display:flex;gap:8px;align-items:center}.wa-ai .ld i{width:14px;height:14px;border:2px solid #d8c9ff;border-top-color:#7c3aed;border-radius:50%;animation:waspin .8s linear infinite}@keyframes waspin{to{transform:rotate(360deg)}}
+.wa-ai .er{padding:12px;font-size:13.5px;color:#b42318}
 .wa-cl{padding:12px 16px;background:#fff8eb;color:#92400e;font-size:13.5px;display:flex;gap:12px;align-items:center;border-top:1px solid #fde7c2}.wa-cl button+button{margin-left:6px!important}.wa-cl button{margin-left:auto;border:0;background:#1f5eff;color:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .wa-emp{display:grid;place-items:center;flex:1;color:#6b7a90;text-align:center;padding:30px}.wa-emp b{display:block;color:#0e1b2c;font-size:17px;margin:10px 0 4px}
 .wa-lb{position:fixed;inset:0;background:#0b1220e6;z-index:9999;display:grid;place-items:center;cursor:zoom-out}.wa-lb img{max-width:94vw;max-height:88vh;border-radius:10px}.wa-lb a{position:fixed;top:18px;right:20px;background:#fff;color:#0e1b2c;padding:9px 14px;border-radius:10px;font-weight:700;text-decoration:none}
@@ -99,8 +108,8 @@
     };
     const L = d.lead; const left = d.closesAt ? Math.max(0, d.closesAt - Date.now()) : 0;
     R.innerHTML = '<div class="wa-hd"><button class="btn sec" id="waBk" style="display:none">‹</button><div class="wa-av">' + esc((L.name || '?').charAt(0).toLocaleUpperCase('tr')) + '</div><div style="min-width:0"><b>' + esc(L.name) + '</b>' + carRow(L, 1) + '<small>#' + esc(L.no) + (L.brand ? '' : ' · ' + esc(L.car || 'Araç bilgisi yok')) + ' · ' + (L.phone ? esc(L.phone) : (L.user ? '@' + esc(L.user) + ' · ' : '') + 'numara gizli') + (ADMIN ? ' · ' + esc(L.staff || 'Atanmadı') : '') + '</small></div><span class="sp"></span>' + (d.open ? '<span class="pill">Açık · ' + Math.floor(left / 36e5) + ' sa ' + Math.floor(left % 36e5 / 6e4) + ' dk</span>' : '<span class="pill off">24 saat kapalı</span>') + (L.waOnly ? (ADMIN ? '<button class="btn sec" id="waBg" title="Bu kişinin zaten bir talebi varsa sohbeti oraya bağla; mesajları talebin personeli görür">🔗 Talebe bağla</button>' : '') + '<button class="btn sec" id="waMk" title="Bu kişi şu an sadece WhatsApp kişisi; talepler listesinde görünmez">＋ Talep oluştur</button>' : '<button class="btn sec" id="waLd">Talebi aç</button>') + '</div>' +
-      '<div class="wa-ms" id="waMS">' + (d.msgs.length ? d.msgs.map(bub).join('') : '<div class="wa-emp"><div><b>Henüz mesaj yok</b>' + (d.tpl ? 'Onaylı şablonla konuşmayı başlatabilirsin.' : '') + '</div></div>') + '</div>' +
-      (d.open ? '<div class="wa-in"><textarea id="waTx" rows="1" placeholder="Mesaj yaz (Enter gönderir, Shift+Enter alt satır)"></textarea><button id="waSd">Gönder</button></div>' : '<div class="wa-cl"><span>Müşteri son 24 saatte yazmadı. WhatsApp kuralı gereği ilk mesaj onaylı şablonla gider.</span>' + (d.tpls && d.tpls.length && d.ready ? d.tpls.map(t => '<button class="waTp" data-tpl="' + esc(t.name) + '">' + esc(t.label) + '</button>').join('') : '<button disabled title="Şablon henüz Meta onayında">Şablon onay bekliyor</button>') + '</div>');
+      '<div class="wa-ms" id="waMS">' + (d.msgs.length ? d.msgs.map(bub).join('') : '<div class="wa-emp"><div><b>Henüz mesaj yok</b>' + (d.tpl ? 'Onaylı şablonla konuşmayı başlatabilirsin.' : '') + '</div></div>') + '</div>' + (d.open ? aiBox(L.id) : '') +
+      (d.open ? '<div class="wa-in"><textarea id="waTx" rows="1" placeholder="Mesaj yaz (Enter gönderir, Shift+Enter alt satır)"></textarea><button id="waAi" class="ai" title="Yapay zekâ pazarlık asistanı">✨ AI</button><button id="waSd">Gönder</button></div>' : '<div class="wa-cl"><span>Müşteri son 24 saatte yazmadı. WhatsApp kuralı gereği ilk mesaj onaylı şablonla gider.</span>' + (d.tpls && d.tpls.length && d.ready ? d.tpls.map(t => '<button class="waTp" data-tpl="' + esc(t.name) + '">' + esc(t.label) + '</button>').join('') : '<button disabled title="Şablon henüz Meta onayında">Şablon onay bekliyor</button>') + '</div>');
     const M = R.querySelector('#waMS'); if (atBottom || !poll) M.scrollTop = M.scrollHeight;
     if (matchMedia('(max-width:860px)').matches) { const b = R.querySelector('#waBk'); b.style.display = ''; b.onclick = () => { W.cur = ''; host.querySelector('#wa').classList.remove('sel'); paintList() } }
     { const mk = R.querySelector('#waMk'); if (mk) mk.onclick = async () => { mk.disabled = true; try { await j('/api/wa/talep', { method: 'POST', body: JSON.stringify({ lid: L.id }) }); toast('Talep oluşturuldu, talepler listesinde görünecek'); if (window.loadData) try { await loadData() } catch (e) {} openChat(L.id) } catch (e) { toast(e.message); mk.disabled = false } } }
@@ -111,6 +120,8 @@
       tx.value = draft || (W.draft && !poll ? W.draft : ''); W.draft = ''; const fit = () => { tx.style.height = 'auto'; tx.style.height = Math.min(140, tx.scrollHeight) + 'px' }; fit(); tx.oninput = fit; if (!poll) tx.focus();
       const go = async () => { const t = tx.value.trim(); if (!t) return; sd.disabled = true; try { await j('/api/wa/send', { method: 'POST', body: JSON.stringify({ lid: L.id, text: t }) }); tx.value = ''; lastSig = ''; openChat(L.id) } catch (e) { toast(e.message); if (e.d && e.d.needTpl) { lastSig = ''; openChat(L.id) } } finally { sd.disabled = false } };
       sd.onclick = go; tx.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } };
+      const ab = R.querySelector('#waAi'); if (ab) ab.onclick = () => { if (W.ai && W.ai.lid === L.id && W.ai.open && !W.ai.loading) { W.ai.open = false; paintAi(R, L) } else aiGen(R, L, false) };
+      aiWire(R, L, tx, go);
     }
     R.querySelectorAll('.waTp').forEach(tp => tp.onclick = async () => { tp.disabled = true; try { await j('/api/wa/tpl', { method: 'POST', body: JSON.stringify({ lid: L.id, name: tp.dataset.tpl }) }); toast('Şablon mesajı gönderildi'); lastSig = ''; openChat(L.id) } catch (e) { toast(e.message); tp.disabled = false } });
     if (!poll) count();
@@ -130,6 +141,36 @@
   new MutationObserver(() => document.querySelectorAll('[data-waph]:not([data-done])').forEach(fillPh)).observe(document.documentElement, { childList: true, subtree: true });
 
   /* yönetici: şüpheli WhatsApp mesajları */
+
+  /* ===== yapay zekâ pazarlık asistanı ===== */
+  function aiBox(lid) {
+    const A = W.ai; if (!A || A.lid !== lid || !A.open) return '<div id="waAiB"></div>';
+    let b = '<div id="waAiB"><div class="wa-ai"><div class="ah"><b>✨ Pazarlık asistanı</b><span class="sp"></span>' + (A.loading ? '' : '<button data-ai="re">🔄 Yeniden üret</button>') + '<button data-ai="x" title="Kapat">✕</button></div>';
+    if (A.loading) b += '<div class="ld"><i></i>Konuşma okunuyor, öneriler hazırlanıyor…</div>';
+    else if (A.err) b += '<div class="er">' + esc(A.err) + '</div>';
+    else { if (A.analysis) b += '<div class="an">🧭 ' + esc(A.analysis) + '</div>'; b += A.items.map((x, i) => '<div class="it"><span class="tg">' + esc(x.tag || 'Öneri') + '</span><div class="tx">' + esc(x.text) + '</div><div class="bt"><button class="u" data-ai="use" data-i="' + i + '">✏️ Düzenle</button><button class="s" data-ai="send" data-i="' + i + '">Gönder ›</button></div></div>').join('') }
+    return b + '</div></div>';
+  }
+  function paintAi(R, L) { const box = R.querySelector('#waAiB'); if (box) box.outerHTML = aiBox(L.id); const tx = R.querySelector('#waTx'); if (tx) aiWire(R, L, tx, null) }
+  async function aiGen(R, L, again) {
+    const prev = W.ai && W.ai.lid === L.id ? W.ai : null;
+    const avoid = again && prev ? (prev.seen || []).slice(-6) : [];
+    W.ai = { lid: L.id, open: true, loading: true, items: [], seen: prev ? prev.seen || [] : [] }; paintAi(R, L);
+    const M = R.querySelector('#waMS'); if (M) M.scrollTop = M.scrollHeight;
+    try { const d = await j('/api/wa/ai', { method: 'POST', body: JSON.stringify({ lid: L.id, avoid }) }); if (!W.ai || W.ai.lid !== L.id) return; Object.assign(W.ai, { loading: false, items: d.items || [], analysis: d.analysis || '', err: '' }); W.ai.seen = W.ai.seen.concat((d.items || []).map(x => x.text)).slice(-12) }
+    catch (e) { if (W.ai && W.ai.lid === L.id) Object.assign(W.ai, { loading: false, err: e.message }) }
+    const R2 = document.querySelector('#waR') || R; paintAi(R2.querySelector ? R2 : R, L);
+  }
+  function aiWire(R, L, tx, go) {
+    R.querySelectorAll('[data-ai]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.ai, it = W.ai && W.ai.items[+b.dataset.i];
+      if (k === 'x') { W.ai.open = false; paintAi(R, L); return }
+      if (k === 're') { aiGen(R, L, true); return }
+      const t = R.querySelector('#waTx'); if (!it || !t) return;
+      if (k === 'use') { t.value = it.text; t.dispatchEvent(new Event('input')); t.focus(); t.setSelectionRange(t.value.length, t.value.length); return }
+      if (k === 'send') { b.disabled = true; try { await j('/api/wa/send', { method: 'POST', body: JSON.stringify({ lid: L.id, text: it.text }) }); W.ai.open = false; lastSig = ''; openChat(L.id); toast('Mesaj gönderildi') } catch (e) { toast(e.message); b.disabled = false } }
+    });
+  }
   W.alerts = async function (el) {
     el.innerHTML = '<p class="mut">Yükleniyor…</p>';
     let d; try { d = await j('/api/wa/alerts') } catch (e) { el.innerHTML = '<p class="mut">' + esc(e.message) + '</p>'; return }
