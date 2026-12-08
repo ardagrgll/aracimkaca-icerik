@@ -44,3 +44,4 @@ corolla-mi-civic-mi-ikinci-el
 megane-mi-focus-mu-ikinci-el
 vekaletle-arac-satisi-nasil-yapilir
 doblo-mu-caddy-mi-ikinci-el
+i20-mi-polo-mu-ikinci-el
