@@ -47,3 +47,4 @@ doblo-mu-caddy-mi-ikinci-el
 i20-mi-polo-mu-ikinci-el
 golf-mu-astra-mi-ikinci-el
 passat-mi-superb-mi-ikinci-el
+duster-mi-qashqai-mi-ikinci-el
