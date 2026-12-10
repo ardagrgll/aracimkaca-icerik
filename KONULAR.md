@@ -50,3 +50,4 @@ passat-mi-superb-mi-ikinci-el
 duster-mi-qashqai-mi-ikinci-el
 arac-satarken-kis-lastigi-verilir-mi
 egea-mi-corolla-mi-ikinci-el
+ruhsat-kayipsa-arac-satilir-mi
