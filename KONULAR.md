@@ -53,3 +53,4 @@ egea-mi-corolla-mi-ikinci-el
 ruhsat-kayipsa-arac-satilir-mi
 kiralik-cikmasi-arac-degeri
 peugeot-2008-mi-captur-mu-ikinci-el
+yedek-anahtar-yoksa-arac-degeri
