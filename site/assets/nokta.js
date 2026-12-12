@@ -51,6 +51,7 @@
   .nk-bt{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:10px;padding:9px 10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px}
   .nk-bt.go{flex:1;background:var(--li);color:#0e1013;border-color:var(--li)}.nk-bt:disabled{opacity:.55;cursor:wait}
   .nk-ph{display:flex;gap:6px}.nk-ph input{flex:1;min-width:0;background:#0f1215;border:1px solid #4f6316;color:var(--tx);border-radius:10px;padding:8px 10px;font-size:13.5px;font-family:inherit}
+  .nk-au{background:#16191e;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}.nk-au h3{margin:0;font-size:15px;font-weight:800;color:var(--tx);display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nk-au p{margin:4px 0 0;color:var(--mu);font-size:12.5px;line-height:1.45}.nk-au ul{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;max-height:180px;overflow:auto}.nk-au li{padding:4px 0;border-top:1px solid var(--line);display:flex;gap:8px}.nk-au li b{color:var(--tx)}.nk-au li span{color:var(--mu)}.nk-sw{margin-left:auto;background:#262a31;color:var(--tx);border:0;border-radius:20px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit}.nk-sw.on{background:var(--li);color:#0e1013}
   .nk-em{color:var(--mu);text-align:center;padding:50px 10px}
   .nk-more{color:var(--mu);font-size:12.5px;margin-top:12px;text-align:center}
   .nk-attr{color:var(--mu);font-size:11.5px;margin-top:14px}
@@ -59,7 +60,7 @@
   const qs = () => '/api/nokta?tab=' + S.tab + '&seller=' + S.seller + '&sort=' + S.sort + '&q=' + encodeURIComponent(S.q) + (S.hide ? '&hide=1' : '');
   async function load(quiet) {
     if (!quiet) { const g = VIEW && VIEW.querySelector('#nkG'); if (g && !S.data) g.innerHTML = '<div class="nk-em">Fırsatlar noktafiyat\'tan alınıyor…</div>' }
-    try { S.data = await api(qs()); LOADT = Date.now(); draw() } catch (e) { const g = VIEW && VIEW.querySelector('#nkG'); if (g) g.innerHTML = '<div class="nk-em">' + esc(e.message) + '</div>' }
+    try { S.data = await api(qs()); LOADT = Date.now(); draw(); auto() } catch (e) { const g = VIEW && VIEW.querySelector('#nkG'); if (g) g.innerHTML = '<div class="nk-em">' + esc(e.message) + '</div>' }
   }
   async function poll() {
     if (!VIEW || !document.body.contains(VIEW.querySelector('.nk'))) { clearInterval(TIMER); return }
@@ -101,6 +102,15 @@
     VIEW.querySelector('#nkMore').textContent = d.total > L.length ? 'En üstteki ' + L.length + ' ilan gösteriliyor (toplam ' + num(d.total) + '). Daraltmak için ara ya da sıralamayı değiştir.' : '';
   }
 
+  async function auto() {
+    const el = VIEW && VIEW.querySelector('#nkAuto'); if (!el || !S.data || !S.data.admin) return;
+    let a; try { a = await api('/api/nokta/auto') } catch (e) { return }
+    const hm = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    el.innerHTML = '<div class="nk-au"><h3>🤖 Otomatik fırsat mesajı <button class="nk-sw' + (a.on ? ' on' : '') + '" id="nkAuSw">' + (a.on ? 'Açık' : 'Kapalı') + '</button></h3><p>Açıkken her gün ' + a.win.from + ':00–' + a.win.to + ':00 arası, yaklaşık ' + a.win.gapMin + ' dakikada bir, işimize en uygun ilana şirket WhatsApp\'ından mesaj atar: bireysel satıcı, son 48 saatte yayına giren ya da fiyatı inen, ilan fiyatı devir fiyatımıza yakın/altında, ticari araç değil, 3\'ten az değişen. Günlük ilan mesajı sınırı geçerli. Cevap verenler WhatsApp → Fırsat data\'ya düşer.</p>' +
+      (a.log.length ? '<ul>' + a.log.map(x => '<li><span>' + hm(x.t) + '</span><b>' + esc(x.car) + '</b><span>' + (x.price ? tl(x.price) + (x.netBuy ? ' · net alım ' + tl(x.netBuy) : '') + ' · ' : '') + esc(x.res) + '</span></li>').join('') + '</ul>' : '') +
+      (a.next.length ? '<p style="margin-top:8px"><b style="color:#f2f1ec">Sıradaki adaylar:</b> ' + a.next.slice(0, 8).map(x => esc(x.car) + ' (' + tl(x.price) + ')').join(' · ') + '</p>' : '<p style="margin-top:8px">Şu an kriterlere uyan yeni ilan yok.</p>') + '</div>';
+    el.querySelector('#nkAuSw').onclick = async () => { if (!a.on && !confirm('Otomatik mesaj açılsın mı? Gün içinde uygun ilanlara şirket WhatsApp\'ından kendiliğinden mesaj atılacak.')) return; try { await api('/api/nokta/auto', { on: !a.on }); toast(!a.on ? 'Otomatik mesaj açıldı' : 'Otomatik mesaj kapatıldı'); auto() } catch (e) { toast(e.message) } };
+  }
   async function send(k, phone) {
     const el = VIEW.querySelector('[data-k="' + CSS_ESC(k) + '"]'); const btn = el && (el.querySelector('[data-phs]') || el.querySelector('[data-send]'));
     if (btn) { btn.disabled = true; btn.textContent = 'Gönderiliyor…' }
@@ -122,7 +132,7 @@
       '<div class="nk-tabs"><button class="nk-tab' + (S.tab === 'firsat' ? ' on' : '') + '" data-tab="firsat" id="nkTf">Fırsatlar</button><button class="nk-tab' + (S.tab === 'dusen' ? ' on' : '') + '" data-tab="dusen" id="nkTd">Fiyatı düşenler</button></div>' +
       '<div class="nk-f"><select id="nkSel"><option value="owner">Bireysel satıcı</option><option value="dealer">Galeri</option><option value="all">Hepsi</option></select>' +
       '<select id="nkSort"></select><input type="search" id="nkQ" placeholder="Marka, model, şehir ara…" value="' + esc(S.q) + '"><label class="ck"><input type="checkbox" id="nkHide"' + (S.hide ? ' checked' : '') + '> Mesaj atılanları gizle</label></div>' +
-      '<div id="nkNote"></div><div class="nk-g" id="nkG"></div><div class="nk-more" id="nkMore"></div><div class="nk-attr">Fiyatlar ve fırsatlar noktafiyat Pro\'dan gelir; ilan açıklamasındaki tramer vb. bilgiler fiyata dahildir. Net alım: aracı bu fiyattan alırsak komisyonla devredebiliriz.</div></div>';
+      '<div id="nkNote"></div><div id="nkAuto"></div><div class="nk-g" id="nkG"></div><div class="nk-more" id="nkMore"></div><div class="nk-attr">Fiyatlar ve fırsatlar noktafiyat Pro\'dan gelir; ilan açıklamasındaki tramer vb. bilgiler fiyata dahildir. Net alım: aracı bu fiyattan alırsak komisyonla devredebiliriz.</div></div>';
     const sorts = () => { const o = S.tab === 'dusen' ? [['new', 'En son düşen'], ['drop', 'En çok düşen'], ['best', 'En iyi rakam'], ['cheap', 'En ucuz']] : [['new', 'En yeni'], ['best', 'En iyi rakam'], ['cheap', 'En ucuz']]; if (!o.some(x => x[0] === S.sort)) S.sort = 'new'; view.querySelector('#nkSort').innerHTML = o.map(x => '<option value="' + x[0] + '"' + (x[0] === S.sort ? ' selected' : '') + '>' + x[1] + '</option>').join('') };
     sorts(); view.querySelector('#nkSel').value = S.seller;
     view.querySelector('#nkSel').onchange = e => { S.seller = e.target.value; LS.set('nk_seller', S.seller); load() };
