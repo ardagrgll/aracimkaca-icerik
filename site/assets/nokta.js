@@ -79,7 +79,7 @@
       '<span class="nk-bd t">' + esc(ago(S.tab === 'dusen' ? (x.lastDrop || x.first) : x.first)) + '</span></div>' +
       '<div class="nk-b"><div class="nk-n">' + esc([x.year, x.car].filter(Boolean).join(' ')) + '<small>' + esc([x.variant, x.gear, x.fuel].filter(Boolean).join(' · ')) + '</small></div>' +
       '<div class="nk-dm">' + num(x.km) + ' km · ' + esc(x.city || '-') + ' · ' + esc(dmg) + '</div>' +
-      (S.tab === 'dusen' && x.firstPrice ? '<div class="nk-drop"><s>' + tl(x.firstPrice) + '</s> → <b>' + tl(x.price) + '</b> · ' + (x.drops || 1) + ' kez düştü' + (x.days ? ' · ' + x.days + ' gündür ilanda' : '') + '</div>' : '') +
+      (x.desc ? '<div class="nk-dm" style="color:#d9dbc9">📝 ' + esc(x.desc) + '</div>' : '') + (S.tab === 'dusen' && x.firstPrice ? '<div class="nk-drop"><s>' + tl(x.firstPrice) + '</s> → <b>' + tl(x.price) + '</b> · ' + (x.drops || 1) + ' kez düştü' + (x.days ? ' · ' + x.days + ' gündür ilanda' : '') + '</div>' : '') +
       '<div class="nk-pr"><div class="nk-pb"><small>İlan fiyatı</small><b>' + tl(x.price) + '</b></div><div class="nk-pb li"><small>Net alım</small><b>' + (x.netBuy ? tl(x.netBuy) : '—') + '</b></div></div>' +
       '<div class="nk-dm">Piyasa ' + (x.market ? tl(x.market) : '—') + ' · Devir ' + (x.devir ? tl(x.devir) : '—') + (x.kom ? ' · komisyon ' + tl(x.kom) : '') + '</div>' + (x.devir ? room : '') +
       (done ? '<div class="nk-st">' + (stTxt || esc(x.st)) + (x.who ? ' · ' + esc(x.who) : '') + '</div>' : '') +
@@ -94,7 +94,7 @@
     VIEW.querySelector('#nkSub').textContent = d.t ? 'noktafiyat Pro taraması · güncellendi ' + ago(d.t) + (d.sweep && d.sweep.running ? ' · tarama sürüyor (%' + Math.round((d.sweep.done || 0) / (d.sweep.total || 1) * 100) + ')' : '') : 'noktafiyat Pro taraması';
     const w = d.wa || {}; let note = '';
     if (d.err) note = '<div class="nk-note bad">noktafiyat\'a ulaşılamadı: ' + esc(d.err) + '</div>';
-    if (w.st !== 'APPROVED') note += '<div class="nk-note">' + (w.st === 'REJECTED' ? 'Fırsat mesajı şablonu Meta tarafından reddedildi' + (w.why ? ' (' + esc(w.why) + ')' : '') + '.' : w.err ? 'Fırsat şablonu Meta\'ya gönderilemedi: ' + esc(w.err) + '.' : 'Fırsat mesajı şablonu Meta onayında.') + ' Onaylanana kadar <b>Tek tıkla mesaj</b> mesajı kendi WhatsApp\'ında hazır açar; sen sadece gönder\'e basarsın. Onaydan sonra şirket WhatsApp\'ından tek tıkla gider.</div>';
+    if (w.st !== 'APPROVED') note += '<div class="nk-note">' + (w.st === 'REJECTED' ? 'Fırsat mesajı şablonu Meta tarafından reddedildi' + (w.why ? ' (' + esc(w.why) + ')' : '') + '.' : w.err ? 'Fırsat şablonu Meta\'ya gönderilemedi: ' + esc(w.err) + '.' : 'Fırsat mesajı şablonu Meta onayında.') + ' Onaylanana kadar <b>Tek tıkla mesaj</b> şirket WhatsApp\'ından kısa bir merhaba mesajı atar ve sohbet panelde açılır; satıcı cevap verince sohbetteki <b>📷 Fotoğraf isteme mesajını yaz</b> butonuyla devam edersin. Onaydan sonra fotoğraf isteyen mesajın tamamı tek tıkla gider.</div>';
     VIEW.querySelector('#nkNote').innerHTML = note;
     const L = d.items || [];
     VIEW.querySelector('#nkG').innerHTML = L.length ? L.map(card).join('') : '<div class="nk-em" style="grid-column:1/-1">' + (S.q ? 'Aramaya uygun ilan yok.' : 'Şu an listede ilan yok.') + '</div>';
@@ -103,16 +103,16 @@
 
   async function send(k, phone) {
     const el = VIEW.querySelector('[data-k="' + CSS_ESC(k) + '"]'); const btn = el && (el.querySelector('[data-phs]') || el.querySelector('[data-send]'));
-    const w = window.open('about:blank', '_blank'); // açılır pencere engeline takılmamak için hemen aç
     if (btn) { btn.disabled = true; btn.textContent = 'Gönderiliyor…' }
     try {
       const r = await api('/api/nokta/send', Object.assign({ key: k }, phone ? { phone } : {}));
-      if (r.needPhone) { if (w) w.close(); S.ph[k] = 1; draw(); const i = VIEW.querySelector('[data-k="' + CSS_ESC(k) + '"] [data-phi]'); if (i) i.focus(); toast('Bu ilanda numara yok, ilandan bakıp yaz'); return }
+      if (r.needPhone) { S.ph[k] = 1; draw(); const i = VIEW.querySelector('[data-k="' + CSS_ESC(k) + '"] [data-phi]'); if (i) i.focus(); toast('Bu ilanda numara yok, ilandan bakıp yaz'); return }
       delete S.ph[k];
-      if (r.fallback) { const u = 'https://wa.me/90' + r.phone + '?text=' + encodeURIComponent(r.text); if (w) w.location.href = u; else location.href = u; toast('Mesaj WhatsApp\'ta hazır, gönder\'e bas') }
-      else { if (w) w.close(); toast('✓ Mesaj ' + (r.name || 'ilan sahibine') + ' gönderildi') }
-      const x = (S.data.items || []).find(i => i.key === k); if (x) { x.st = 'mesaj'; x.who = S.data.me } draw();
-    } catch (e) { if (w) w.close(); toast(e.message); draw() }
+      const x = (S.data.items || []).find(i => i.key === k);
+      if (r.sent) { toast('✓ Şirket WhatsApp\'ından ' + (r.short ? 'merhaba mesajı' : 'fırsat mesajı') + ' gönderildi'); if (x) { x.st = 'mesaj'; x.who = S.data.me } draw() }
+      else toast('Şablon henüz onaylı değil; sohbet panelde açıldı');
+      if (typeof window.go === 'function') setTimeout(() => window.go('wa:' + r.lid), 600);
+    } catch (e) { toast(e.message); draw() }
   }
   const CSS_ESC = s => window.CSS && CSS.escape ? CSS.escape(s) : s.replace(/"/g, '\\"');
 
@@ -122,7 +122,7 @@
       '<div class="nk-tabs"><button class="nk-tab' + (S.tab === 'firsat' ? ' on' : '') + '" data-tab="firsat" id="nkTf">Fırsatlar</button><button class="nk-tab' + (S.tab === 'dusen' ? ' on' : '') + '" data-tab="dusen" id="nkTd">Fiyatı düşenler</button></div>' +
       '<div class="nk-f"><select id="nkSel"><option value="owner">Bireysel satıcı</option><option value="dealer">Galeri</option><option value="all">Hepsi</option></select>' +
       '<select id="nkSort"></select><input type="search" id="nkQ" placeholder="Marka, model, şehir ara…" value="' + esc(S.q) + '"><label class="ck"><input type="checkbox" id="nkHide"' + (S.hide ? ' checked' : '') + '> Mesaj atılanları gizle</label></div>' +
-      '<div id="nkNote"></div><div class="nk-g" id="nkG"></div><div class="nk-more" id="nkMore"></div><div class="nk-attr">Fiyatlar ve fırsatlar noktafiyat Pro\'dan gelir. Net alım: aracı bu fiyattan alırsak komisyonla devredebiliriz.</div></div>';
+      '<div id="nkNote"></div><div class="nk-g" id="nkG"></div><div class="nk-more" id="nkMore"></div><div class="nk-attr">Fiyatlar ve fırsatlar noktafiyat Pro\'dan gelir; ilan açıklamasındaki tramer vb. bilgiler fiyata dahildir. Net alım: aracı bu fiyattan alırsak komisyonla devredebiliriz.</div></div>';
     const sorts = () => { const o = S.tab === 'dusen' ? [['new', 'En son düşen'], ['drop', 'En çok düşen'], ['best', 'En iyi rakam'], ['cheap', 'En ucuz']] : [['new', 'En yeni'], ['best', 'En iyi rakam'], ['cheap', 'En ucuz']]; if (!o.some(x => x[0] === S.sort)) S.sort = 'new'; view.querySelector('#nkSort').innerHTML = o.map(x => '<option value="' + x[0] + '"' + (x[0] === S.sort ? ' selected' : '') + '>' + x[1] + '</option>').join('') };
     sorts(); view.querySelector('#nkSel').value = S.seller;
     view.querySelector('#nkSel').onchange = e => { S.seller = e.target.value; LS.set('nk_seller', S.seller); load() };
