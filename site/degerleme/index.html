@@ -424,7 +424,7 @@ else if(ROLE==='calisan'&&(!ME||l.staff!==ME))deny('Bu kayda erişimin yok','Ça
 else{
 /* sitede sorulmayan ek alanlar: API bağlanınca gerçek veriyle dolar */
 let S=l.no*7919%2147483647;const r=()=>(S=S*16807%2147483647)/2147483647;const pk=a=>a[Math.floor(r()*a.length)];
-const X=l.fromSite?{}:{varyant:pk(['Comfort','Elegance','Style','Premium','Highline','Touch','Joy']),kasa:pk(['Hatchback','Sedan','SUV','Station wagon']),renk:pk(['Beyaz','Siyah','Gri','Gümüş','Kırmızı','Lacivert','Mavi']),plaka:String(10+Math.floor(r()*70))+' '+pk(['AB','KC','FT','RM','DL','ZS'])+' '+(100+Math.floor(r()*899)),
+const X=(LIVE||l.fromSite)?{}:{varyant:pk(['Comfort','Elegance','Style','Premium','Highline','Touch','Joy']),kasa:pk(['Hatchback','Sedan','SUV','Station wagon']),renk:pk(['Beyaz','Siyah','Gri','Gümüş','Kırmızı','Lacivert','Mavi']),plaka:String(10+Math.floor(r()*70))+' '+pk(['AB','KC','FT','RM','DL','ZS'])+' '+(100+Math.floor(r()*899)),
  sasi:['Ön şasi','Arka şasi','Sağ şasi','Sol şasi','Airbag','Podye'].map(k=>[k,r()<.07?pk(['Düzeltme','Kaynak']):'İşlem yok']),
  diger:[['Ağır hasar kaydı',r()<.04],['Sök tak',r()<.15],['Cam tavan',r()<.25],['Sunroof',r()<.12]]};
 const seri=(String(l.version||'').match(/\d\.\d/)||['-'])[0];
