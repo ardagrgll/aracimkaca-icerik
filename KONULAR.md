@@ -61,3 +61,4 @@ sedan-mi-hatchback-mi-ikinci-el
 airbag-acmis-arac-degeri
 miras-kalan-arac-nasil-satilir
 tucson-mu-sportage-mi-ikinci-el
+arac-satisinda-ekspertiz-ucretini-kim-oder
