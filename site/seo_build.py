@@ -17,8 +17,8 @@ def loc(w):
     return w+"'"+t+e
 def esc(s): return s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('"','&quot;')
 LOGO='<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1f5eff"/><path d="M6 35v-6.5c0-1.7 1.2-3.2 2.9-3.6l5.3-1.2 5-5.6c.9-1 2.2-1.6 3.6-1.6h6.4c1.4 0 2.8.6 3.7 1.8l4 5.2 2.4.6c1.5.4 2.7 1.8 2.7 3.4V35H6z" fill="#fff"/><circle cx="14.5" cy="35" r="5" fill="#1f5eff"/><circle cx="14.5" cy="35" r="3" fill="#fff"/><circle cx="33.5" cy="35" r="5" fill="#1f5eff"/><circle cx="33.5" cy="35" r="3" fill="#fff"/><path d="M23.055736636245115 26.89602346805737H25.396675358539767V26.66329856584094C25.396675358539767 25.86929595827901 25.773142112125164 25.472294654498047 26.491851368970018 25.047913950456326C27.47066492829205 24.479791395045634 28.134615384615387 23.767926988265973 28.134615384615387 22.55638852672751C28.134615384615387 20.6877444589309 26.55345501955672 19.75 24.424706649282925 19.75C22.487614080834422 19.75 20.86538461538462 20.667209908735334 20.86538461538462 22.857561929595832H23.411668839634945C23.411668839634945 22.28259452411995 23.87027379400261 21.885593220338983 24.411016949152547 21.885593220338983C24.903846153846157 21.885593220338983 25.30084745762712 22.220990873533246 25.30084745762712 22.72066492829205C25.30084745762712 23.275097783572363 24.82170795306389 23.617340286831812 24.191981747066496 24.034876140808347C23.44589308996089 24.51401564537158 23.055736636245115 25.02053455019557 23.055736636245115 26.66329856584094ZM24.22620599739244 30.25C25.116036505867015 30.25 25.691003911342897 29.729791395045634 25.691003911342897 28.887874837027383C25.691003911342897 28.045958279009128 25.116036505867015 27.52574967405476 24.22620599739244 27.52574967405476C23.336375488917867 27.52574967405476 22.761408083441985 28.045958279009128 22.761408083441985 28.887874837027383C22.761408083441985 29.729791395045634 23.336375488917867 30.25 24.22620599739244 30.25Z" fill="#1f5eff"/></svg>'
-CSS="""<style>.hero2{background:linear-gradient(180deg,#eef3ff,#fff);border-radius:24px;padding:28px;margin:0 0 28px}.hero2 h1{margin:0 0 10px}.hero2 p{margin:0 0 18px;color:#4b5565}.bigcta{display:inline-flex;align-items:center;gap:8px;background:#1f5eff;color:#fff;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none}.bigcta:hover{background:#1546d1}.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 6px;padding:0;list-style:none}.steps3 li{background:#f6f8fc;border-radius:16px;padding:14px;font-size:15px}.steps3 b{display:block;color:#1f5eff;font-size:13px}.chipl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}.chipl a,.chipl span{display:inline-flex;align-items:center;gap:6px;border:1px solid #e3e8f0;border-radius:999px;padding:7px 12px;font-size:14px;color:#0e1b2c;text-decoration:none;background:#fff}.chipl a:hover{border-color:#1f5eff;color:#1f5eff}.chipl img{width:22px;height:16px;object-fit:contain}.bl2{width:56px;height:40px;object-fit:contain;vertical-align:middle;margin-right:10px}.faq dt{font-weight:700;margin-top:14px}.faq dd{margin:4px 0 0;color:#4b5565}@media(max-width:600px){.steps3{grid-template-columns:1fr}.hero2{padding:20px}}</style>"""
-def page(path,title,desc,h1,body,crumbs,extra_ld=None,faq=None):
+CSS="""<style>.ftab{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:15px}.ftab th,.ftab td{padding:10px 12px;border-bottom:1px solid #e6eaf2;text-align:left;white-space:nowrap}.ftab th{background:#f4f7ff;font-weight:700}.fkart{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}.fkart div{background:#f4f7ff;border-radius:14px;padding:14px}.fkart b{display:block;font-size:20px;color:#1f5eff}.fkart span{font-size:13px;color:#4b5565}.mut{color:#6b7484;font-size:13px}.hero2{background:linear-gradient(180deg,#eef3ff,#fff);border-radius:24px;padding:28px;margin:0 0 28px}.hero2 h1{margin:0 0 10px}.hero2 p{margin:0 0 18px;color:#4b5565}.bigcta{display:inline-flex;align-items:center;gap:8px;background:#1f5eff;color:#fff;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none}.bigcta:hover{background:#1546d1}.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 6px;padding:0;list-style:none}.steps3 li{background:#f6f8fc;border-radius:16px;padding:14px;font-size:15px}.steps3 b{display:block;color:#1f5eff;font-size:13px}.chipl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}.chipl a,.chipl span{display:inline-flex;align-items:center;gap:6px;border:1px solid #e3e8f0;border-radius:999px;padding:7px 12px;font-size:14px;color:#0e1b2c;text-decoration:none;background:#fff}.chipl a:hover{border-color:#1f5eff;color:#1f5eff}.chipl img{width:22px;height:16px;object-fit:contain}.bl2{width:56px;height:40px;object-fit:contain;vertical-align:middle;margin-right:10px}.faq dt{font-weight:700;margin-top:14px}.faq dd{margin:4px 0 0;color:#4b5565}@media(max-width:600px){.steps3{grid-template-columns:1fr}.hero2{padding:20px}}</style>"""
+def page(path,title,desc,h1,body,crumbs,extra_ld=None,faq=None,robots='index,follow,max-image-preview:large'):
     url=BASE+path
     ld=[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":BASE+u} for i,(n,u) in enumerate(crumbs)]}]
     if faq: ld.append({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]})
@@ -33,7 +33,7 @@ def page(path,title,desc,h1,body,crumbs,extra_ld=None,faq=None):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{robots}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="aracımkaça"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="{BASE}/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1f5eff">
 <script src="/assets/t.js?v=2" defer></script>
@@ -160,6 +160,24 @@ YR={'Renault Taliant':(2021,9999),'Renault Captur':(2013,9999),'Renault Austral'
 'MG ZS':(2020,9999),'MG HS':(2020,9999),'MG MG4':(2023,9999),'Jeep Renegade':(2015,9999),'Jeep Compass':(2017,9999),'Mini Clubman':(0,2024),'Suzuki S-Cross':(2014,9999),
 'Mazda CX-30':(2020,9999),'Mazda CX-3':(0,2021),'Land Rover Defender':(2020,9999),'Land Rover Discovery Sport':(2015,9999),'Porsche Macan':(2014,9999),
 'Alfa Romeo Giulietta':(0,2020),'Alfa Romeo Giulia':(2016,9999),'Alfa Romeo Tonale':(2023,9999),'Alfa Romeo Stelvio':(2017,9999),'Subaru XV':(0,2023),'Lexus UX':(2019,9999)}
+
+# ===== gerçek piyasa verisi (data/fiyat.json — OtoAPI ilanlarından derlenir, bkz. data/README.md) =====
+try: FIYAT=json.load(open(os.path.join(ROOT,'data','fiyat.json')))
+except Exception: FIYAT={}
+FTARIH=FIYAT.get('_tarih','')
+AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']
+def ayyil():
+    t=FTARIH or TODAY;return f'{AYLAR[int(t[5:7])-1]} {t[:4]}'
+def tl(n):
+    n=int(round(n/1000.0))*1000;return f'{n:,}'.replace(',','.')+' TL'
+def kmf(n): return f'{int(round(n/1000.0))*1000:,}'.replace(',','.')+' km'
+def fv(full,y=None):
+    d=FIYAT.get(full) or {}
+    if y is None: return d.get('tum') if (d.get('tum') or {}).get('n',0)>=8 else None
+    v=(d.get('yil') or {}).get(str(y));return v if v and v.get('n',0)>=5 else None
+def agg_ld(name,v,url):
+    return {"@context":"https://schema.org","@type":"Product","name":name,"category":"İkinci el otomobil","url":url,"brand":{"@type":"Brand","name":name.split(' ')[1] if name[:4].isdigit() else name.split(' ')[0]},
+            "offers":{"@type":"AggregateOffer","priceCurrency":"TRY","lowPrice":int(v['p10']),"highPrice":int(v['p90']),"offerCount":int(v['n'])}}
 def years(full):
     Y0=int(TODAY[:4]);a,b=YR.get(full,(0,9999));return [y for y in range(min(Y0,b),Y0-12,-1) if y>=a]
 deg_urls=[]
@@ -169,20 +187,31 @@ for m,models in MARKALAR.items():
         sg=SEG.get(md,'C');sgn,sgd=SEGT[sg];full=f'{m} {md}';mds=slug(md)
         title=f'{full} değerleme: {full} kaç para? Ücretsiz fiyat hesapla | aracımkaça'
         desc=f'{full} kaç para eder? Model yılı, paket, kilometre ve boya-değişen bilgisine göre ücretsiz {full} değerlemesi yapın, güncel piyasa fiyatını ve emsal ilanları anında görün.'
+        vt=fv(full); yrows=[(y,fv(full,y)) for y in years(full)]; yrows=[(y,v) for y,v in yrows if v]
+        if vt:
+            title=f'{full} kaç para? {ayyil()} güncel fiyatları ({tl(vt["p25"])} – {tl(vt["p75"])}) | aracımkaça'
+            desc=f'{full} fiyatları {ayyil()}: güncel {vt["n"]} ilana göre {full} genelde {tl(vt["p25"])} ile {tl(vt["p75"])} arasında. Yıla göre fiyat tablosu ve kendi aracınız için ön fiyat.'
+        ptab=''
+        if yrows:
+            ptab=(f'<h2>{full} fiyatları ({ayyil()})</h2><p>Aşağıdaki tablo, satıştaki {full} ilanlarından derlenmiştir; ilan fiyatları pazarlık payı içerir. Kendi aracınızın paket, kilometre ve hasar durumuna göre ön fiyatı için <a href="/#teklif">değerleme yapın</a>.</p>'
+                  '<div style="overflow-x:auto"><table class="ftab"><thead><tr><th>Model yılı</th><th>Fiyat aralığı</th><th>Ortanca fiyat</th><th>Ortanca km</th><th>İlan</th></tr></thead><tbody>'
+                  +''.join(f'<tr><td><a href="/arac-degerleme/{ms}/{mds}/{y}/">{y} {full}</a></td><td>{tl(v["p25"])} – {tl(v["p75"])}</td><td>{tl(v["p50"])}</td><td>{kmf(v["km50"])}</td><td>{v["n"]}</td></tr>' for y,v in yrows)
+                  +'</tbody></table></div>')
         others=[x for x in models if x!=md]
         body=f"""<div class="hero2"><h1>{img}{full} değerleme</h1><p>{full} aracınız kaç para eder? Yıl, paket, kilometre ve hasar bilgisini girin; {full} için güncel piyasa ilanlarıyla karşılaştırılmış ücretsiz ön fiyatı 2 dakikada görün.</p><a class="bigcta" href="/#teklif">{full} değerlemesi yap →</a></div>
-<h2>{full} fiyatını neler belirler?</h2><p>{full} bir {sgn}. Bu sınıfta {sgd}. Değerlemede şu bilgiler hesaba katılır:</p>{FACT}
+{ptab}<h2>{full} fiyatını neler belirler?</h2><p>{full} bir {sgn}. Bu sınıfta {sgd}. Değerlemede şu bilgiler hesaba katılır:</p>{FACT}
 <h2>{full} değerlemesi nasıl yapılır?</h2>{DEG_STEPS}
 <p>Değerleme ücretsizdir ve bağlayıcı değildir. Fiyatı beğenirseniz uzmanımız sizi arar; ekspertiz sonrası aracınızı noterde, Güvenli Ödeme Sistemi ile hemen satın alırız. İsterseniz sadece fiyatı öğrenip çıkabilirsiniz.</p>
 <h2>Diğer {m} modelleri</h2><ul class="chipl">{''.join(f'<li><a href="/arac-degerleme/{ms}/{slug(x)}/">{m} {x} değerleme</a></li>' for x in others)}<li><a href="/arac-degerleme/{ms}/">Tüm {m} modelleri</a></li></ul>
-<h2>Model yılına göre {full} değerleme</h2><p>{full} için her model yılında fiyat; paket, kilometre ve hasar durumuna göre farklılaşır. Aşağıdaki yıllardan herhangi birine sahip {full} aracınızın güncel değerini değerleme aracımızla ücretsiz öğrenebilirsiniz.</p><ul class="chipl">{''.join(f'<li><a href="/arac-degerleme/{ms}/{mds}/{y}/">{y} {full} kaç para</a></li>' for y in years(full))}</ul>
+<h2>Model yılına göre {full} değerleme</h2><p>{full} için her model yılında fiyat; paket, kilometre ve hasar durumuna göre farklılaşır. Aşağıdaki yıllardan herhangi birine sahip {full} aracınızın güncel değerini değerleme aracımızla ücretsiz öğrenebilirsiniz.</p><ul class="chipl">{''.join(f'<li><a href="/arac-degerleme/{ms}/{mds}/{y}/">{y} {full} kaç para</a></li>' for y in years(full) if fv(full,y) or not FIYAT or full not in FIYAT)}</ul>
 <h2>{full} satmak mı istiyorsunuz?</h2><p><a href="/arac-sat/{ms}/">{m} aracımı sat</a> sayfasından satış sürecini inceleyebilir ya da <a href="/arac-alim/">ilinize göre araç alımı</a> sayfalarına bakabilirsiniz.</p>"""+bloglinks(full)
         faq=[(f'{full} kaç para eder?',f'{full} fiyatı model yılı, paket, kilometre, boya-değişen parçalar ve tramer kaydına göre değişir. aracımkaça’da bilgilerinizi girerek güncel piyasa ilanlarıyla karşılaştırılmış ücretsiz ön fiyatı hemen görebilirsiniz.'),
              (f'{full} değerlemesi ücretli mi?','Hayır. Online araç değerleme tamamen ücretsizdir ve fiyatı görmek için aracınızı satmanız gerekmez.'),
              (f'Hasarlı {full} değerlemesi yapılır mı?','Evet. Kroki üzerinden boyalı ve değişen parçaları, varsa tramer tutarını girerek hasarlı araçlar için de ön fiyat alabilirsiniz.'),
              (f'Eski model {full} kaç para eder?',f'Eski model yıllarda {full} fiyatını en çok kilometre, bakım geçmişi ve boya-değişen durumu belirler. Model yılını ve paketi seçerek o yıla ait güncel ön fiyatı görebilirsiniz.'),
              (f'{full} satarken nelere dikkat etmeliyim?','Ekspertiz raporu, bakım kayıtları ve tramer bilgisini hazır tutun; satışı noterde güvenli ödeme ile tamamlayın.')]
-        deg_urls.append(page(f'/arac-degerleme/{ms}/{mds}/',title,desc,'',body,[('Anasayfa','/'),('Araç değerleme','/arac-degerleme/'),(m,f'/arac-degerleme/{ms}/'),(md,f'/arac-degerleme/{ms}/{mds}/')],faq=faq))
+        if vt: faq[0]=(f'{full} kaç para eder?',f'{ayyil()} itibarıyla satıştaki {vt["n"]} {full} ilanının yarısı {tl(vt["p25"])} ile {tl(vt["p75"])} arasında; ortanca ilan fiyatı {tl(vt["p50"])}. Fiyat model yılı, paket, kilometre ve hasar durumuna göre değişir; kendi aracınız için ön fiyatı aracımkaça’da hemen görebilirsiniz.')
+        deg_urls.append(page(f'/arac-degerleme/{ms}/{mds}/',title,desc,'',body,[('Anasayfa','/'),('Araç değerleme','/arac-degerleme/'),(m,f'/arac-degerleme/{ms}/'),(md,f'/arac-degerleme/{ms}/{mds}/')],faq=faq,extra_ld=agg_ld(full,vt,BASE+f'/arac-degerleme/{ms}/{mds}/') if vt else None))
         Y0=int(TODAY[:4])
         YS=years(full)
         for y in YS:
@@ -195,8 +224,16 @@ for m,models in MARKALAR.items():
             near=[x for x in range(y+2,y-3,-1) if x!=y and x in YS]
             t2=f'{fy} kaç para? {y} model {full} fiyatı ve değerleme | aracımkaça'
             d2=f'{y} model {full} kaç para eder? Paket, kilometre ve boya-değişen bilgisine göre {fy} için ücretsiz değerleme yapın, güncel piyasa fiyatını ve emsal ilanları 2 dakikada görün.'
+            vy=fv(full,y); psec=''
+            if vy:
+                t2=f'{fy} kaç para? {ayyil()}: {tl(vy["p25"])} – {tl(vy["p75"])} | aracımkaça'
+                d2=f'{y} model {full} fiyatı {ayyil()}: güncel {vy["n"]} ilana göre {tl(vy["p25"])} – {tl(vy["p75"])}, ortanca {tl(vy["p50"])}, ortanca {kmf(vy["km50"])}. Kendi aracınız için ön fiyat 2 dakikada.'
+                kt=[(a,b,vy.get(k)) for a,b,k in [('0','75.000 km','k1'),('75.000','150.000 km','k2'),('150.000 km','üzeri','k3')] if vy.get(k)]
+                psec=(f'<h2>{fy} fiyatı ({ayyil()})</h2><div class="fkart"><div><b>{tl(vy["p25"])} – {tl(vy["p75"])}</b><span>ilanların yarısı bu aralıkta</span></div><div><b>{tl(vy["p50"])}</b><span>ortanca ilan fiyatı</span></div><div><b>{kmf(vy["km50"])}</b><span>ortanca kilometre</span></div><div><b>{vy["n"]}</b><span>incelenen ilan</span></div></div>'
+                      +(f'<h3>Kilometreye göre {fy} fiyatı</h3><div style="overflow-x:auto"><table class="ftab"><thead><tr><th>Kilometre</th><th>Ortanca ilan fiyatı</th><th>İlan</th></tr></thead><tbody>'+''.join(f'<tr><td>{a} – {b}</td><td>{tl(c["p50"])}</td><td>{c["n"]}</td></tr>' for a,b,c in kt)+'</tbody></table></div>' if len(kt)>=2 else '')
+                      +f'<p class="mut">Veriler {ayyil()} tarihinde satıştaki {fy} ilanlarından derlenmiştir; ilan fiyatları pazarlık payı içerir. Paket, hasar ve tramer durumu fiyatı ayrıca etkiler.</p>')
             b2=f"""<div class="hero2"><h1>{img}{y} {full} kaç para?</h1><p>{y} model {full} aracınızın güncel değerini öğrenin. Paket, kilometre ve hasar bilgisini girin; {fy} için güncel ilanlarla karşılaştırılmış ücretsiz ön fiyatı hemen görün.</p><a class="bigcta" href="/#teklif">{fy} fiyatımı göster →</a></div>
-<h2>{fy} fiyatını neler etkiler?</h2><p>{dur}</p><ul class="list"><li><b>Araç yaşı:</b> {age if age else 'Bu yıl'}{' yaşında' if age else ' üretilmiş'}.</li><li><b>Beklenen kilometre:</b> Bu yaştaki bir araç için {kmt}. Bunun belirgin şekilde üzerindeki kilometre fiyatı düşürür, altındaki ise artırır.</li><li><b>Paket ve motor:</b> {full} için paket, motor ve vites tipi aynı yıl içinde bile ciddi fiyat farkı yaratır.</li><li><b>Boya, değişen ve tramer:</b> Orijinal parça sayısı ve tramer tutarı ön fiyata doğrudan yansır.</li></ul>
+{psec}<h2>{fy} fiyatını neler etkiler?</h2><p>{dur}</p><ul class="list"><li><b>Araç yaşı:</b> {age if age else 'Bu yıl'}{' yaşında' if age else ' üretilmiş'}.</li><li><b>Beklenen kilometre:</b> Bu yaştaki bir araç için {kmt}. Bunun belirgin şekilde üzerindeki kilometre fiyatı düşürür, altındaki ise artırır.</li><li><b>Paket ve motor:</b> {full} için paket, motor ve vites tipi aynı yıl içinde bile ciddi fiyat farkı yaratır.</li><li><b>Boya, değişen ve tramer:</b> Orijinal parça sayısı ve tramer tutarı ön fiyata doğrudan yansır.</li></ul>
 <p>{full} bir {sgn}; bu sınıfta {sgd}.</p>
 <h2>{fy} değerlemesi nasıl yapılır?</h2>{DEG_STEPS}
 <p>Değerleme ücretsiz ve bağlayıcı değildir. Fiyatı uygun bulursanız uzmanımız sizi arar; ekspertizden sonra aracınızı noterde güvenli ödeme ile hemen satın alırız.</p>
@@ -205,7 +242,10 @@ for m,models in MARKALAR.items():
             f2=[(f'{fy} kaç para eder?',f'{y} model {full} fiyatı paket, kilometre, boya-değişen ve tramer kaydına göre değişir. Bilgilerinizi girerek güncel ilanlarla karşılaştırılmış ücretsiz ön fiyatı hemen görebilirsiniz.'),
                 (f'{fy} için normal kilometre ne kadar?',f'Türkiye ortalamasına göre bu yaştaki bir araç için {kmt} normal kabul edilir.'),
                 (f'Hasarlı {fy} satılır mı?','Evet. Boyalı, değişen parçası olan ve tramer kaydı bulunan araçlar için de ön fiyat alabilir, aracınızı satabilirsiniz.')]
-            deg_urls.append(page(f'/arac-degerleme/{ms}/{mds}/{y}/',t2,d2,'',b2,[('Anasayfa','/'),('Araç değerleme','/arac-degerleme/'),(m,f'/arac-degerleme/{ms}/'),(md,f'/arac-degerleme/{ms}/{mds}/'),(str(y),f'/arac-degerleme/{ms}/{mds}/{y}/')],faq=f2))
+            if vy: f2.insert(0,(f'{fy} kaç para?',f'{ayyil()} itibarıyla satıştaki {vy["n"]} adet {y} model {full} ilanının yarısı {tl(vy["p25"])} ile {tl(vy["p75"])} arasında, ortanca fiyat {tl(vy["p50"])}. İlanlardaki ortanca kilometre {kmf(vy["km50"])}.'))
+            idx=bool(vy) or not FIYAT or full not in FIYAT
+            u2=page(f'/arac-degerleme/{ms}/{mds}/{y}/',t2,d2,'',b2,[('Anasayfa','/'),('Araç değerleme','/arac-degerleme/'),(m,f'/arac-degerleme/{ms}/'),(md,f'/arac-degerleme/{ms}/{mds}/'),(str(y),f'/arac-degerleme/{ms}/{mds}/{y}/')],faq=f2,extra_ld=agg_ld(fy,vy,BASE+f'/arac-degerleme/{ms}/{mds}/{y}/') if vy else None,robots='index,follow,max-image-preview:large' if idx else 'noindex,follow')
+            if idx: deg_urls.append(u2)
     title=f'{m} değerleme: {m} kaç para? Ücretsiz {m} fiyat hesaplama | aracımkaça'
     desc=f'Tüm {m} modelleri için ücretsiz araç değerleme. {", ".join(models[:4])} ve diğer {m} modellerinin güncel piyasa fiyatını yıl, paket ve kilometreye göre hemen öğrenin.'
     body=f"""<div class="hero2"><h1>{img}{m} değerleme</h1><p>{m} aracınızın güncel değerini öğrenin. Modelinizi seçin ya da doğrudan değerleme aracına geçin; ön fiyat ücretsiz ve 2 dakika.</p><a class="bigcta" href="/#teklif">{m} değerlemesi yap →</a></div>
