@@ -39,7 +39,7 @@
     const d = S.d; if (!d || !V) return; const c = d.counts || {}, L = d.items || [];
     const n = g => L.filter(x => inGroup(x, g)).length;
     V.querySelector('#btK').innerHTML = GROUPS.map(([g, t]) => '<div class="bt-kc' + (S.g === g ? ' on' : '') + '" data-g="' + g + '"><b>' + n(g) + '</b><small>' + t + '</small></div>').join('');
-    V.querySelector('#btSw').innerHTML = d.admin ? '<button class="bt-tg' + (d.cfg.on ? ' on' : '') + '" data-c="on">Bot ' + (d.cfg.on ? 'açık' : 'kapalı') + '</button><button class="bt-tg' + (d.cfg.ilan ? ' on' : '') + '" data-c="ilan">Fırsat ilanları</button><button class="bt-tg' + (d.cfg.site ? ' on' : '') + '" data-c="site">Site talepleri</button>' : '';
+    V.querySelector('#btSw').innerHTML = d.admin ? '<button class="bt-tg" data-bud="1" title="Aylık yapay zekâ bütçesi; dolunca bot durur">💸 Bu ay ' + (d.spend ? d.spend.usd.toFixed(2) : '0') + ' $ / ' + (d.cfg.budget || 90) + ' $ · ' + (d.spend ? d.spend.calls : 0) + ' cevap</button><button class="bt-tg' + (d.cfg.on ? ' on' : '') + '" data-c="on">Bot ' + (d.cfg.on ? 'açık' : 'kapalı') + '</button><button class="bt-tg' + (d.cfg.ilan ? ' on' : '') + '" data-c="ilan">Fırsat ilanları</button><button class="bt-tg' + (d.cfg.site ? ' on' : '') + '" data-c="site">Site talepleri</button>' : '';
     const F = L.filter(x => inGroup(x, S.g));
     V.querySelector('#btL').innerHTML = (d.ai ? '' : '<div class="bt-em" style="grid-column:1/-1;color:#dc2626">Sunucuda yapay zekâ anahtarı (AI_KEY) yok; bot cevap yazamaz.</div>') + (F.length ? F.map(card).join('') : '<div class="bt-em" style="grid-column:1/-1">Bu grupta konuşma yok.</div>');
   }
@@ -49,6 +49,7 @@
     view.innerHTML = '<style>' + CSS + '</style><div class="bt-h"><div><h1>🤖 Bot takip</h1><p>Satıcı cevap verince bot fotoğraf ister, bilgileri toplar ve net alım fiyatını geçmeden pazarlık eder. Gece 22:30–09:00 arası yazmaz. Sohbete personel yazınca bot susar.</p></div><div class="bt-sw" id="btSw"></div></div><div class="bt-k" id="btK"></div><div class="bt-l" id="btL"><div class="bt-em">Yükleniyor…</div></div>';
     view.addEventListener('click', async e => {
       const g = e.target.closest('[data-g]'); if (g) { S.g = g.dataset.g; return draw() }
+      if (e.target.closest('[data-bud]')) { const v = prompt('Aylık yapay zekâ bütçesi ($). Dolunca bot cevap yazmayı durdurur:', S.d.cfg.budget || 90); if (!v) return; try { await api('/api/wa/bot/cfg', { budget: +v }); load() } catch (er) { toast(er.message) } return }
       const c = e.target.closest('[data-c]'); if (c) { const k = c.dataset.c; try { await api('/api/wa/bot/cfg', { [k]: !S.d.cfg[k] }); load() } catch (er) { toast(er.message) } return }
       const b = e.target.closest('[data-a]'); if (!b) return; const card = b.closest('[data-l]'); const lid = card.dataset.l, a = b.dataset.a; const x = S.d.items.find(i => i.lid === lid);
       if (a === 'chat') return window.go ? window.go('wa:' + lid) : (location.hash = 'wa-' + lid);
