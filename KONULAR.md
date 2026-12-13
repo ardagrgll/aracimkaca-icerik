@@ -59,3 +59,4 @@ c-hr-mi-hr-v-mi-ikinci-el
 modifiyeli-arac-degeri
 sedan-mi-hatchback-mi-ikinci-el
 airbag-acmis-arac-degeri
+miras-kalan-arac-nasil-satilir
