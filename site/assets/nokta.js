@@ -52,6 +52,7 @@
   .nk-bt.go{flex:1;background:var(--li);color:#0e1013;border-color:var(--li)}.nk-bt:disabled{opacity:.55;cursor:wait}
   .nk-ph{display:flex;gap:6px}.nk-ph input{flex:1;min-width:0;background:#0f1215;border:1px solid #4f6316;color:var(--tx);border-radius:10px;padding:8px 10px;font-size:13.5px;font-family:inherit}
   .nk-au{background:#16191e;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}.nk-au h3{margin:0;font-size:15px;font-weight:800;color:var(--tx);display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nk-au p{margin:4px 0 0;color:var(--mu);font-size:12.5px;line-height:1.45}.nk-au ul{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;max-height:180px;overflow:auto}.nk-au li{padding:4px 0;border-top:1px solid var(--line);display:flex;gap:8px}.nk-au li b{color:var(--tx)}.nk-au li span{color:var(--mu)}.nk-sw{margin-left:auto;background:#262a31;color:var(--tx);border:0;border-radius:20px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit}.nk-sw.on{background:var(--li);color:#0e1013}
+  .nk-cf{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}.nk-cf>b{color:var(--tx)}.nk-cr{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.nk-cf label.ck{display:flex;align-items:center;gap:6px;color:var(--tx);cursor:pointer}.nk-ci{display:flex;flex-direction:column;gap:3px;color:var(--mu);font-size:11.5px}.nk-ci input{width:130px;background:#0f1215;border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:7px 9px;font-family:inherit;font-size:13px}
   .nk-em{color:var(--mu);text-align:center;padding:50px 10px}
   .nk-more{color:var(--mu);font-size:12.5px;margin-top:12px;text-align:center}
   .nk-attr{color:var(--mu);font-size:11.5px;margin-top:14px}
@@ -102,13 +103,21 @@
     VIEW.querySelector('#nkMore').textContent = d.total > L.length ? 'En üstteki ' + L.length + ' ilan gösteriliyor (toplam ' + num(d.total) + '). Daraltmak için ara ya da sıralamayı değiştir.' : '';
   }
 
+  function cfgForm(c) {
+    const ck = (id, v, t) => '<label class="ck"><input type="checkbox" data-c="' + id + '"' + (v ? ' checked' : '') + '> ' + t + '</label>';
+    const nm = (id, v, t, ph) => '<label class="nk-ci">' + t + '<input type="number" data-c="' + id + '" value="' + (v || '') + '" placeholder="' + (ph || '') + '"></label>';
+    return '<div class="nk-cf"><b>Seçim ayarları</b><div class="nk-cr">' + ck('agir', c.agir, 'Ağır hasarlı / pert / şasi-direk işlemlileri atla') + ck('ticari', c.ticari, 'Ticari araçları atla') + '</div><div class="nk-cr">' +
+      nm('y1', c.y1, 'En düşük yıl', '2005') + nm('kmMax', c.kmMax, 'En fazla km', '250000') + nm('maxChanged', c.maxChanged, 'En fazla değişen', '3') + nm('pMin', c.pMin, 'En düşük fiyat', 'yok') + nm('pMax', c.pMax, 'En yüksek fiyat', 'yok') + nm('hours', c.hours, 'Son kaç saatlik ilan', '48') +
+      '</div><button class="nk-bt go" id="nkCfS" style="flex:none;padding:8px 14px">Ayarları kaydet</button></div>';
+  }
   async function auto() {
     const el = VIEW && VIEW.querySelector('#nkAuto'); if (!el || !S.data || !S.data.admin) return;
     let a; try { a = await api('/api/nokta/auto') } catch (e) { return }
     const hm = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    el.innerHTML = '<div class="nk-au"><h3>🤖 Otomatik fırsat mesajı <button class="nk-sw' + (a.on ? ' on' : '') + '" id="nkAuSw">' + (a.on ? 'Açık' : 'Kapalı') + '</button></h3><p>Açıkken her gün ' + a.win.from + ':00–' + a.win.to + ':00 arası, yaklaşık ' + a.win.gapMin + ' dakikada bir, işimize en uygun ilana şirket WhatsApp\'ından mesaj atar: bireysel satıcı, son 48 saatte yayına giren ya da fiyatı inen, ilan fiyatı devir fiyatımıza yakın/altında, ticari araç değil, 3\'ten az değişen. Günlük ilan mesajı sınırı geçerli. Cevap verenler WhatsApp → Fırsat data\'ya düşer.</p>' +
+    el.innerHTML = '<div class="nk-au"><h3>🤖 Otomatik fırsat mesajı <button class="nk-sw' + (a.on ? ' on' : '') + '" id="nkAuSw">' + (a.on ? 'Açık' : 'Kapalı') + '</button></h3><p>Açıkken her gün ' + a.win.from + ':00–' + a.win.to + ':00 arası, yaklaşık ' + a.win.gapMin + ' dakikada bir, işimize en uygun ilana şirket WhatsApp\'ından mesaj atar: bireysel satıcı, ilan fiyatı devir fiyatımıza yakın ya da altında, piyasanın aşırı altında (yem) olmayan; diğer kriterler aşağıdaki ayarlardan. Günlük ilan mesajı sınırı geçerli. Cevap verenler WhatsApp → Fırsat data\'ya düşer.</p>' + cfgForm(a.cfg || {}) +
       (a.log.length ? '<ul>' + a.log.map(x => '<li><span>' + hm(x.t) + '</span><b>' + esc(x.car) + '</b><span>' + (x.price ? tl(x.price) + (x.netBuy ? ' · net alım ' + tl(x.netBuy) : '') + ' · ' : '') + esc(x.res) + '</span></li>').join('') + '</ul>' : '') +
       (a.next.length ? '<p style="margin-top:8px"><b style="color:#f2f1ec">Sıradaki adaylar:</b> ' + a.next.slice(0, 8).map(x => esc(x.car) + ' (' + tl(x.price) + ')').join(' · ') + '</p>' : '<p style="margin-top:8px">Şu an kriterlere uyan yeni ilan yok.</p>') + '</div>';
+    el.querySelector('#nkCfS').onclick = async () => { const c = {}; el.querySelectorAll('[data-c]').forEach(i => c[i.dataset.c] = i.type === 'checkbox' ? i.checked : i.value); if (c.maxChanged === '') c.maxChanged = 3; try { await api('/api/nokta/auto', { cfg: c }); toast('Seçim ayarları kaydedildi'); auto() } catch (e) { toast(e.message) } };
     el.querySelector('#nkAuSw').onclick = async () => { if (!a.on && !confirm('Otomatik mesaj açılsın mı? Gün içinde uygun ilanlara şirket WhatsApp\'ından kendiliğinden mesaj atılacak.')) return; try { await api('/api/nokta/auto', { on: !a.on }); toast(!a.on ? 'Otomatik mesaj açıldı' : 'Otomatik mesaj kapatıldı'); auto() } catch (e) { toast(e.message) } };
   }
   async function send(k, phone) {
