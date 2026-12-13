@@ -6,9 +6,9 @@
   const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'az önce' : m < 60 ? m + ' dk' : m < 1440 ? Math.round(m / 60) + ' sa' : Math.round(m / 1440) + ' gün' };
   const api = async (u, b) => { const r = await fetch(u, b ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) } : { credentials: 'same-origin', cache: 'no-store' }); let j = {}; try { j = await r.json() } catch (e) {} if (!r.ok) throw new Error(j.error || ('Hata ' + r.status)); return j };
   const LK = b => String(b || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const COL = { bekliyor: '#8b8f97', cevap: '#3b82f6', foto: '#a855f7', pazarlik: '#f59e0b', anlasma: '#16a34a', olumsuz: '#dc2626', devir: '#0ea5e9' };
+  const COL = { bekliyor: '#8b8f97', cevap: '#3b82f6', foto: '#a855f7', pazarlik: '#f59e0b', anlasma: '#16a34a', onay: '#047857', olumsuz: '#dc2626', devir: '#0ea5e9' };
   const GROUPS = [['all', 'Hepsi'], ['olumlu', '🤝 Olumlu'], ['aktif', '⏳ Devam eden'], ['foto', '📷 Fotoğraf geldi'], ['olumsuz', '✕ Olumsuz'], ['devir', '🙋 Personelde']];
-  const inGroup = (x, g) => g === 'all' || (g === 'olumlu' && x.st === 'anlasma') || (g === 'aktif' && ['bekliyor', 'cevap', 'foto', 'pazarlik'].includes(x.st)) || (g === 'foto' && x.nPhotos > 0) || (g === 'olumsuz' && x.st === 'olumsuz') || (g === 'devir' && x.st === 'devir');
+  const inGroup = (x, g) => g === 'all' || (g === 'olumlu' && ['anlasma', 'onay'].includes(x.st)) || (g === 'aktif' && ['bekliyor', 'cevap', 'foto', 'pazarlik'].includes(x.st)) || (g === 'foto' && x.nPhotos > 0) || (g === 'olumsuz' && x.st === 'olumsuz') || (g === 'devir' && x.st === 'devir');
   const S = { g: 'all', d: null }; let V = null, TM = null;
   const CSS = `.bt-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.bt-h h1{margin:0;font-size:22px}.bt-h p{margin:2px 0 0;color:#64748b;font-size:13.5px}
   .bt-sw{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.bt-tg{border:1px solid #d6dde8;background:#fff;border-radius:30px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}.bt-tg.on{background:#16a34a;color:#fff;border-color:#16a34a}
@@ -30,9 +30,9 @@
       (x.summary ? '<div class="bt-s">' + esc(x.summary) + '</div>' : '') +
       (x.photos.length ? '<div class="bt-ph">' + x.photos.map(u => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" loading="lazy"></a>').join('') + '</div>' : '') +
       (x.last && x.last.t ? '<div class="bt-last">' + (x.last.dir === 'in' ? '⬅ Satıcı' : '➡ Biz') + ' · ' + ago(x.last.t) + ': ' + esc(x.last.kind === 'text' || x.last.kind === 'template' ? String(x.last.text || '').replace(/^Şablon: /, '') : '(' + x.last.kind + ')') + '</div>' : '') +
-      '<div class="bt-a"><button class="pr" data-a="chat">Sohbeti aç</button>' + (x.on ? '<button data-a="off">Devral</button>' : (['olumsuz'].includes(x.st) ? '' : '<button data-a="on">Botu aç</button>')) +
-      (['anlasma', 'pazarlik', 'foto'].includes(x.st) ? '<button data-a="renego">Galerici düş dedi</button><button data-a="share">Paylaşım metni</button>' : '') +
-      (x.st !== 'anlasma' ? '<button data-a="olumlu">Olumlu</button>' : '') + (x.st !== 'olumsuz' ? '<button data-a="olumsuz">Olumsuz</button>' : '') + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">İlan ↗</a>' : '') + '</div>' +
+      '<div class="bt-a">' + (x.st === 'anlasma' ? '<button class="pr" data-a="onay" style="background:#047857;border-color:#047857">✅ Onayla (kapora)</button>' : '') + '<button class="pr" data-a="chat">Sohbeti aç</button>' + (x.on ? '<button data-a="off">Devral</button>' : (['olumsuz'].includes(x.st) ? '' : '<button data-a="on">Botu aç</button>')) +
+      (['anlasma', 'onay', 'pazarlik', 'foto'].includes(x.st) ? '<button data-a="renego">Galerici düş dedi</button><button data-a="share">Paylaşım metni</button>' : '') +
+      (!['anlasma', 'onay'].includes(x.st) ? '<button data-a="olumlu">Olumlu</button>' : '') + (x.st !== 'olumsuz' ? '<button data-a="olumsuz">Olumsuz</button>' : '') + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">İlan ↗</a>' : '') + '</div>' +
       (x.log.length ? '<div class="bt-lg2">' + x.log.map(l => new Date(l.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(l.m)).join('<br>') + '</div>' : '') + '</div>';
   }
   function draw() {
@@ -58,8 +58,9 @@
       if (a === 'share') { const t = x.car + (x.km ? ' · ' + (+x.km).toLocaleString('tr-TR') + ' km' : '') + (x.city ? ' · ' + x.city : '') + '\nFiyat: ' + tl(x.agreed || x.ask || x.offer) + (x.summary ? '\n' + x.summary : ''); try { await navigator.clipboard.writeText(t); toast('Paylaşım metni kopyalandı (satıcı bilgisi yok)') } catch (er) { prompt('Kopyala:', t) } return }
       let body = {};
       if (a === 'renego') { const v = prompt('Galericiler kaç TL daha düşük dedi?', '20000'); if (!v) return; body.amount = +String(v).replace(/\D/g, ''); if (!confirm('Bot satıcıyla yeniden konuşacak ve en fazla ' + tl((x.agreed || x.ask || x.offer || x.ceil) - body.amount) + ' teklif edecek. Onaylıyor musun?')) return }
+      if (a === 'onay') { if (!confirm(x.car + ' · ' + tl(x.agreed || x.ask || x.offer) + ' onaylansın mı? Kapora süreci başlar; satıcıyı ekibiniz arayıp kaporayı netleştirmeli.')) return }
       if (a === 'olumlu') { const v = prompt('Anlaşılan rakam (boş bırakılabilir):', x.ask || x.offer || ''); if (v === null) return; body.amount = +String(v).replace(/\D/g, '') || 0 }
-      try { await api('/api/wa/bot/' + encodeURIComponent(lid) + '/' + a, body); toast({ on: 'Bot açıldı', off: 'Devraldın, bot sustu', olumsuz: 'Olumsuz işaretlendi', olumlu: 'Ön anlaşma işaretlendi', renego: 'Bot yeniden pazarlığa başladı' }[a] || 'Tamam'); load() } catch (er) { toast(er.message) }
+      try { await api('/api/wa/bot/' + encodeURIComponent(lid) + '/' + a, body); toast({ on: 'Bot açıldı', off: 'Devraldın, bot sustu', olumsuz: 'Olumsuz işaretlendi', olumlu: 'Ön anlaşma işaretlendi', onay: 'Onaylandı, kapora için satıcıyı arayın', renego: 'Bot yeniden pazarlığa başladı' }[a] || 'Tamam'); load() } catch (er) { toast(er.message) }
     });
     load(); clearInterval(TM); TM = setInterval(() => { if (!document.body.contains(view.querySelector('#btL'))) return clearInterval(TM); if (!document.hidden) load() }, 30000);
   }
