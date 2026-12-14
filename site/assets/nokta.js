@@ -89,6 +89,26 @@
       '<div class="nk-ac"><button class="nk-bt go" data-send' + (x.st === 'mesaj' ? ' title="Tekrar gönder"' : '') + '>💬 ' + (x.st === 'mesaj' ? 'Tekrar mesaj' : 'Tek tıkla mesaj') + '</button><a class="nk-bt" href="' + esc(x.url) + '" target="_blank" rel="noopener">İlan ↗</a>' + (done ? '' : '<button class="nk-bt" data-hide title="İlgilenmiyoruz">✕</button>') + '</div></div></div>';
   }
 
+  // Pro net alım: listedeki tahmin yerine noktafiyat Pro sayfasındaki rakamı getir (görünen kartlar için)
+  let PIO = null; const PQ = []; let PRUN = 0;
+  function proPump() {
+    while (PRUN < 3 && PQ.length) {
+      const k = PQ.shift(); PRUN++;
+      api('/api/nokta/pro?k=' + encodeURIComponent(k)).then(r => {
+        if (!r || !r.pro || !S.data) return;
+        const x = (S.data.items || []).find(i => i.key === k); if (!x) return;
+        Object.assign(x, { netBuy: r.netBuy, devir: r.devir, room: r.room, price: r.price, pro: 1, listNet: r.listNet });
+        const el = VIEW && VIEW.querySelector('.nk-c[data-k="' + CSS.escape(k) + '"]'); if (el) el.outerHTML = card(x);
+      }).catch(() => {}).finally(() => { PRUN--; proPump() });
+    }
+  }
+  function proWatch() {
+    if (PIO) PIO.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    PIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; PIO.unobserve(e.target); const k = e.target.dataset.k, x = S.data && (S.data.items || []).find(i => i.key === k); if (x && !x.pro && !PQ.includes(k)) { PQ.push(k); proPump() } }), { rootMargin: '300px' });
+    VIEW.querySelectorAll('.nk-c[data-k]').forEach(el => PIO.observe(el));
+  }
+
   function draw() {
     if (!VIEW) return; const d = S.data || {}; const c = d.counts || {};
     VIEW.querySelector('#nkTf').innerHTML = 'Fırsatlar<span>' + num(c.firsat || 0) + '</span>';
@@ -100,6 +120,7 @@
     VIEW.querySelector('#nkNote').innerHTML = note;
     const L = d.items || [];
     VIEW.querySelector('#nkG').innerHTML = L.length ? L.map(card).join('') : '<div class="nk-em" style="grid-column:1/-1">' + (S.q ? 'Aramaya uygun ilan yok.' : 'Şu an listede ilan yok.') + '</div>';
+    proWatch();
     VIEW.querySelector('#nkMore').textContent = d.total > L.length ? 'En üstteki ' + L.length + ' ilan gösteriliyor (toplam ' + num(d.total) + '). Daraltmak için ara ya da sıralamayı değiştir.' : '';
   }
 
