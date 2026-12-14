@@ -1,6 +1,6 @@
 ---
 title: Araç rengi ikinci el fiyatını etkiler mi? Beyaz, gri, siyah ve sıra dışı renkler
-description: Araç rengi ikinci el fiyatını ve satış hızını etkiler mi? Beyaz, gri, siyah ve sıra dışı renklerin alıcı gözündeki yerini, satarken dikkat edilecekleri anlattık.
+description: Araç rengi ikinci el fiyatını ve satış hızını etkiler mi? Beyaz, gri, siyah ve farklı renklerin alıcı gözündeki yerini, satarken dikkat edilecekleri anlattık.
 date: 2026-12-14
 slug: arac-rengi-ikinci-el-fiyatini-etkiler-mi
 keywords: araç rengi fiyatı etkiler mi, ikinci el araç renk, en çok satan araç rengi, beyaz araç ikinci el, siyah araç değer kaybı, araç rengi satış hızı, renk değişikliği araç değeri
