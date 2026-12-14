@@ -62,3 +62,4 @@ airbag-acmis-arac-degeri
 miras-kalan-arac-nasil-satilir
 tucson-mu-sportage-mi-ikinci-el
 arac-satisinda-ekspertiz-ucretini-kim-oder
+arac-yilbasindan-once-mi-sonra-mi-satilmali
