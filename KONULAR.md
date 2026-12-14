@@ -64,3 +64,4 @@ tucson-mu-sportage-mi-ikinci-el
 arac-satisinda-ekspertiz-ucretini-kim-oder
 arac-yilbasindan-once-mi-sonra-mi-satilmali
 arac-rengi-ikinci-el-fiyatini-etkiler-mi
+hasarli-arac-tamir-ettirip-mi-satilmali
