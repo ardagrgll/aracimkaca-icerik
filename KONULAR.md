@@ -65,3 +65,4 @@ arac-satisinda-ekspertiz-ucretini-kim-oder
 arac-yilbasindan-once-mi-sonra-mi-satilmali
 arac-rengi-ikinci-el-fiyatini-etkiler-mi
 hasarli-arac-tamir-ettirip-mi-satilmali
+egea-mi-taliant-mi-ikinci-el
