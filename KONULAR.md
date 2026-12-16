@@ -69,3 +69,4 @@ egea-mi-taliant-mi-ikinci-el
 bmw-3-serisi-mi-mercedes-c-serisi-mi-ikinci-el
 clio-mu-yaris-mi-ikinci-el
 togg-t10x-mi-tesla-model-y-mi-ikinci-el
+corsa-mi-208-mi-ikinci-el
