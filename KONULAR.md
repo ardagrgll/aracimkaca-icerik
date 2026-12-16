@@ -67,3 +67,4 @@ arac-rengi-ikinci-el-fiyatini-etkiler-mi
 hasarli-arac-tamir-ettirip-mi-satilmali
 egea-mi-taliant-mi-ikinci-el
 bmw-3-serisi-mi-mercedes-c-serisi-mi-ikinci-el
+clio-mu-yaris-mi-ikinci-el
