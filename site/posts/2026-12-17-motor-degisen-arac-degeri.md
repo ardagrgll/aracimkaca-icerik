@@ -1,6 +1,6 @@
 ---
 title: Motoru değişen araç değer kaybeder mi? Motor değişimi ikinci el fiyatını nasıl etkiler?
-description: Motoru değişen araç değer kaybeder mi? Motor değişiminin ikinci el fiyatına etkisini, ruhsat ve belgelerin önemini ve böyle bir aracın nasıl satılacağını anlattık.
+description: Motoru değişen araç değer kaybeder mi? Motor değişiminin ikinci el fiyatına etkisini, ruhsat ve belgelerin önemini ve aracın nasıl satılacağını anlattık.
 date: 2026-12-17
 slug: motor-degisen-arac-degeri
 keywords: motoru değişen araç değeri, motor değişimi değer kaybı, motoru değişmiş araba alınır mı, motor değişen araç satışı, sıfır motor takılan araç fiyatı, motor numarası ruhsata işlenmemiş araç
