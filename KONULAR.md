@@ -72,3 +72,4 @@ togg-t10x-mi-tesla-model-y-mi-ikinci-el
 corsa-mi-208-mi-ikinci-el
 fiorino-mu-courier-mi-ikinci-el
 linea-mi-fluence-mi-ikinci-el
+motor-degisen-arac-degeri
