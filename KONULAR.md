@@ -74,3 +74,4 @@ fiorino-mu-courier-mi-ikinci-el
 linea-mi-fluence-mi-ikinci-el
 motor-degisen-arac-degeri
 yetkili-servis-bakimli-arac-degeri
+dolu-hasarli-arac-degeri
