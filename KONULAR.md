@@ -83,3 +83,4 @@ tiguan-mi-kuga-mi-ikinci-el
 yeni-kasa-cikinca-eski-kasa-deger-kaybeder-mi
 sanzimani-arizali-arac-nasil-satilir
 i30-mu-ceed-mi-ikinci-el
+sel-hasarli-arac-nasil-satilir
