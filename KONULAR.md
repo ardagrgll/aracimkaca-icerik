@@ -85,3 +85,4 @@ sanzimani-arizali-arac-nasil-satilir
 i30-mu-ceed-mi-ikinci-el
 sel-hasarli-arac-nasil-satilir
 arac-satinca-hgs-ne-olur
+garantisi-devam-eden-arac-degeri
