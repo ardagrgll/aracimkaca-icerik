@@ -86,3 +86,4 @@ i30-mu-ceed-mi-ikinci-el
 sel-hasarli-arac-nasil-satilir
 arac-satinca-hgs-ne-olur
 garantisi-devam-eden-arac-degeri
+octavia-mi-corolla-mi-ikinci-el
