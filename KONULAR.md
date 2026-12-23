@@ -90,3 +90,4 @@ octavia-mi-corolla-mi-ikinci-el
 uzun-sure-kullanilmayan-arac-degeri
 accent-blue-mu-symbol-mu-ikinci-el
 leon-mu-golf-mu-ikinci-el
+sandero-mu-clio-mu-ikinci-el
