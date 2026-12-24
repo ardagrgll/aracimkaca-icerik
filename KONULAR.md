@@ -92,3 +92,4 @@ accent-blue-mu-symbol-mu-ikinci-el
 leon-mu-golf-mu-ikinci-el
 sandero-mu-clio-mu-ikinci-el
 egea-mi-megane-sedan-mi-ikinci-el
+taksi-cikmasi-arac-degeri
