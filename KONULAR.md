@@ -96,3 +96,4 @@ taksi-cikmasi-arac-degeri
 civic-mi-megane-mi-ikinci-el
 corolla-mi-elantra-mi-ikinci-el
 sasi-islem-gormus-arac-degeri
+puma-mi-t-roc-mu-ikinci-el
