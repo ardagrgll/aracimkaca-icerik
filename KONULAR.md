@@ -95,3 +95,4 @@ egea-mi-megane-sedan-mi-ikinci-el
 taksi-cikmasi-arac-degeri
 civic-mi-megane-mi-ikinci-el
 corolla-mi-elantra-mi-ikinci-el
+sasi-islem-gormus-arac-degeri
