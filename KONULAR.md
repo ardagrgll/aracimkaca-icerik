@@ -98,3 +98,4 @@ corolla-mi-elantra-mi-ikinci-el
 sasi-islem-gormus-arac-degeri
 puma-mi-t-roc-mu-ikinci-el
 tavan-degisen-arac-degeri
+kaput-degisen-arac-degeri
