@@ -100,3 +100,4 @@ puma-mi-t-roc-mu-ikinci-el
 tavan-degisen-arac-degeri
 kaput-degisen-arac-degeri
 kapi-degisen-arac-degeri
+jogger-mi-lodgy-mi-ikinci-el
