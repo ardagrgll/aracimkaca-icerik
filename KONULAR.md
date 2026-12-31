@@ -114,3 +114,4 @@ polo-mu-clio-mu-ikinci-el
 fiesta-mi-polo-mu-ikinci-el
 octavia-mi-passat-mi-ikinci-el
 astra-mi-focus-mu-ikinci-el
+kadjar-mi-qashqai-mi-ikinci-el
