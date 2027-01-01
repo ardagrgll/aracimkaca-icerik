@@ -116,3 +116,4 @@ octavia-mi-passat-mi-ikinci-el
 astra-mi-focus-mu-ikinci-el
 kadjar-mi-qashqai-mi-ikinci-el
 i10-mu-picanto-mu-ikinci-el
+audi-a3-mu-bmw-1-serisi-mi-ikinci-el
