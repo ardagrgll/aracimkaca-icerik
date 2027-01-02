@@ -120,3 +120,4 @@ audi-a3-mu-bmw-1-serisi-mi-ikinci-el
 dpf-iptal-edilmis-arac-degeri
 juke-mu-captur-mu-ikinci-el
 peugeot-301-mi-c-elysee-mi-ikinci-el
+ibiza-mi-polo-mu-ikinci-el
